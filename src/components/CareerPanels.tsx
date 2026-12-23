@@ -12,7 +12,6 @@ import {
   replacePoolExperiment,
   retireCareer,
   roleForExperiment,
-  trainExperiment,
   type Game,
 } from '../engine/game';
 import { saveCareerCard } from '../utils/careerCard';
@@ -48,9 +47,6 @@ export function ExperimentPoolPanel({ game, onChange }: GamePanelProps) {
                 {role} · 숙련도 {game.mastery[name] ?? 0}
               </span>
               <em>{receivesMetaBonus ? '메타 적합 +5' : '메타 보정 없음'}</em>
-              <button disabled={game.actionPoints < 1} onClick={() => onChange(trainExperiment(game, name))}>
-                집중 훈련
-              </button>
               {index > 0 && (
                 <select
                   aria-label={`보조 실험체 ${index} 변경`}

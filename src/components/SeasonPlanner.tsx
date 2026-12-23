@@ -22,7 +22,7 @@ export function SeasonPlanner({ game, step, selected, onStepChange, onSelect, on
   return (
     <section className="weekly-plan season-wizard" aria-labelledby="season-plan-title">
       <p className="eyebrow">
-        SEASON {seasonInfo(game.season).number} · {step === 0 ? '준비 완료' : step + 1 + '/3'}
+        SEASON {seasonInfo(game.season).number} · {step === 0 ? '준비 완료' : '계획 선택'}
       </p>
       {step === 0 && (
         <>
@@ -50,10 +50,10 @@ export function SeasonPlanner({ game, step, selected, onStepChange, onSelect, on
           </div>
         </>
       )}
-      {step === 1 && (
+      {step >= 1 && (
         <>
-          <h2 id="season-plan-title">운영 방향을 바꿉니다</h2>
-          <p>한 가지만 고르면 랭크·훈련·회복 주간을 자동으로 배분합니다.</p>
+          <h2 id="season-plan-title">운영 방향 선택</h2>
+          <p>한 가지를 고르면 12주 랭크·훈련·회복과 공식 일정이 자동 배분됩니다.</p>
           <div className="plan-actions">
             {SEASON_ACTIONS.map((option) => (
               <button
@@ -71,25 +71,14 @@ export function SeasonPlanner({ game, step, selected, onStepChange, onSelect, on
               </button>
             ))}
           </div>
-          <div className="wizard-actions">
-            <button onClick={() => onStepChange(0)}>유지로 돌아가기</button>
-            <button className="primary" onClick={() => onStepChange(2)}>
-              이 계획 확인
-            </button>
-          </div>
-        </>
-      )}
-      {step === 2 && (
-        <>
-          <h2 id="season-plan-title">{plan.title} 시즌</h2>
           <div className="season-preview">
+            <span>
+              <small>선택한 계획</small>
+              <b>{plan.title}</b>
+            </span>
             <span>
               <small>주요 성장</small>
               <b>{plan.focus}</b>
-            </span>
-            <span>
-              <small>예상 부담</small>
-              <b>{plan.load}</b>
             </span>
             <span>
               <small>랭크 경기</small>
@@ -100,11 +89,8 @@ export function SeasonPlanner({ game, step, selected, onStepChange, onSelect, on
               <b>{officialSchedule}</b>
             </span>
           </div>
-          <p className="preview-note">
-            선수 능력치, 메타, 시즌 계획과 경기 결과에 따라 시즌 결과가 달라집니다.
-          </p>
           <div className="wizard-actions">
-            <button onClick={() => onStepChange(1)}>다시 고르기</button>
+            <button onClick={() => onStepChange(0)}>유지로 돌아가기</button>
             <button className="primary" onClick={() => onRun(plan.id)}>
               이 계획으로 시즌 진행
             </button>

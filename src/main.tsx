@@ -218,60 +218,78 @@ function App() {
               <span>{game.seasonMeta.name}</span>
             </div>
           </section>
-          <section className="panel">
-            <h2>선수 상태 · 조합</h2>
-            <div className="status">
-              <span>
-                역할 <b>{game.role ?? '기존 커리어'}</b>
-              </span>
-              <span>
-                팀원 역할 <b>{(game.teammateRoles ?? []).join(' · ')}</b>
-              </span>
-              <span>
-                팀원 실험체 <b>{(game.teammateExperiments ?? []).join(' · ') || '로스터 확정 대기'}</b>
-              </span>
-              <span>
-                대회 시그니처 <b>{game.signatureComp ?? '일반 조합'}</b>
-              </span>
-              <span>
-                검증 2인 시너지 <b>{game.duoSynergy ?? '없음'}</b>
-              </span>
-              <span>
-                조합 시너지{' '}
+          <details className="panel dashboard-details">
+            <summary>
+              <div>
+                <p className="eyebrow">PLAYER DETAILS</p>
                 <b>
-                  {game.main === '아르다' &&
-                  (game.teammateRoles ?? []).includes('탱커') &&
-                  (game.teammateRoles ?? []).includes('근거리 딜러')
-                    ? '탱커 + 근접 딜러 · 아르다 시너지'
-                    : hasExperimentTag(game.main, '하이퍼캐리') &&
-                        (game.teammateRoles ?? []).includes('서포터') &&
-                        !(game.teammateExperiments ?? []).includes('아르다')
-                      ? (game.teammateExperiments ?? []).some((x) => hyperCarryTankers.includes(x))
-                        ? '서포터 + 보호 탱커 · 강화 캐리 보너스'
-                        : '서포터 동행 · 캐리 보너스'
-                      : '표준 조합'}
+                  {game.main} · 평균 능력치{' '}
+                  {Math.round(
+                    Object.values(game.stats).reduce((sum, v) => sum + v, 0) /
+                      Object.values(game.stats).length,
+                  )}{' '}
+                  · 팀원 {(game.teammateExperiments ?? []).join(' · ') || '대기'}
                 </b>
-              </span>
-              {hasExperimentTag(game.main, '하이퍼캐리') && (
-                <span>
-                  플레이 태그 <b className="tag-hypercarry">하이퍼캐리</b>
-                </span>
-              )}
+              </div>
+              <span>세부 능력치·조합 펼치기</span>
+            </summary>
+            <div className="dashboard-details-body">
+              <div>
+                <h3>선수 상태 · 조합</h3>
+                <div className="status">
+                  <span>
+                    역할 <b>{game.role ?? '기존 커리어'}</b>
+                  </span>
+                  <span>
+                    팀원 역할 <b>{(game.teammateRoles ?? []).join(' · ')}</b>
+                  </span>
+                  <span>
+                    팀원 실험체 <b>{(game.teammateExperiments ?? []).join(' · ') || '로스터 확정 대기'}</b>
+                  </span>
+                  <span>
+                    대회 시그니처 <b>{game.signatureComp ?? '일반 조합'}</b>
+                  </span>
+                  <span>
+                    검증 2인 시너지 <b>{game.duoSynergy ?? '없음'}</b>
+                  </span>
+                  <span>
+                    조합 시너지{' '}
+                    <b>
+                      {game.main === '아르다' &&
+                      (game.teammateRoles ?? []).includes('탱커') &&
+                      (game.teammateRoles ?? []).includes('근거리 딜러')
+                        ? '탱커 + 근접 딜러 · 아르다 시너지'
+                        : hasExperimentTag(game.main, '하이퍼캐리') &&
+                            (game.teammateRoles ?? []).includes('서포터') &&
+                            !(game.teammateExperiments ?? []).includes('아르다')
+                          ? (game.teammateExperiments ?? []).some((x) => hyperCarryTankers.includes(x))
+                            ? '서포터 + 보호 탱커 · 강화 캐리 보너스'
+                            : '서포터 동행 · 캐리 보너스'
+                          : '표준 조합'}
+                    </b>
+                  </span>
+                  {hasExperimentTag(game.main, '하이퍼캐리') && (
+                    <span>
+                      플레이 태그 <b className="tag-hypercarry">하이퍼캐리</b>
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div>
+                <h3>핵심 능력치</h3>
+                <div className="stats">
+                  {stat('피지컬', game.stats.physical)}
+                  {stat('교전', game.stats.combat)}
+                  {stat('운영', game.stats.macro)}
+                  {stat('판단', game.stats.judgement)}
+                  {stat('팀워크', game.stats.teamwork)}
+                  {stat('멘탈', game.stats.mental)}
+                  {stat('집중력', game.stats.focus)}
+                  {stat('적응력', game.stats.adaptability)}
+                </div>
+              </div>
             </div>
-          </section>
-          <section className="panel core-stats">
-            <h2>핵심 능력치</h2>
-            <div className="stats">
-              {stat('피지컬', game.stats.physical)}
-              {stat('교전', game.stats.combat)}
-              {stat('운영', game.stats.macro)}
-              {stat('판단', game.stats.judgement)}
-              {stat('팀워크', game.stats.teamwork)}
-              {stat('멘탈', game.stats.mental)}
-              {stat('집중력', game.stats.focus)}
-              {stat('적응력', game.stats.adaptability)}
-            </div>
-          </section>
+          </details>
         </>
       )}
       {tab === '시즌·대회' && (

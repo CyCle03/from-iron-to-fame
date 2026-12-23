@@ -159,6 +159,11 @@ export function SeasonRecapSummary({ game, open, onClose }: Props) {
         )}
 
         <footer className="recap-story-actions">
+          {step === 0 && (
+            <button className="secondary" onClick={close}>
+              바로 닫기
+            </button>
+          )}
           {step > 0 && (
             <button className="secondary" onClick={() => setStep(step - 1)}>
               이전
