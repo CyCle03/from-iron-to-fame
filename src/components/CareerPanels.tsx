@@ -85,6 +85,11 @@ export function ContractPanel({ game, onChange }: GamePanelProps) {
             {game.contract.league} · 잔여 {game.contract.seasonsRemaining}시즌 · 시즌 급여{' '}
             {game.contract.salary} C
           </span>
+          {game.contract.seasonsRemaining <= 1 && (
+            <small className="contract-warning">
+              이번 시즌 종료 시 계약이 만료됩니다. 재계약하거나 새 이적 제안을 확인하세요.
+            </small>
+          )}
           <button disabled={game.contract.seasonsRemaining > 1} onClick={() => onChange(renewContract(game))}>
             2시즌 재계약
           </button>

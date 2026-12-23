@@ -133,7 +133,13 @@ export function SeasonRecapSummary({ game, open, onClose }: Props) {
               {game.scoutOffers.length > 0 && (
                 <span>
                   <b>팀 제안 {game.scoutOffers.length}개</b>
-                  <small>예상 역할·보상·리그를 팀 화면에서 비교하세요.</small>
+                  <small>예상 역할·보상·리그를 팀·로스터 화면에서 비교하세요.</small>
+                </span>
+              )}
+              {game.contract?.seasonsRemaining === 1 && (
+                <span>
+                  <b>계약 만료 임박</b>
+                  <small>이번 시즌이 끝나면 계약이 만료됩니다. 재계약 여부를 결정하세요.</small>
                 </span>
               )}
               {view.seasonEventCount > 0 && (

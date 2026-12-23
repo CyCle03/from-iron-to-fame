@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import {
   act,
+  buyEquipment,
+  buyTrainingCamp,
+  equipmentCatalog,
+  SEASON_CAMP_LIMIT,
+  seasonCampPurchases,
+  trainingCampCatalog,
   createGame,
   createMastersSeason,
   nextWeek,
@@ -406,6 +412,44 @@ describe('career archive', () => {
     const winner = recordKelStage(game, 1);
     expect(winner.awards[0]).toContain('MVP');
     expect(careerTotals(winner).wins).toBe(1);
+  });
+});
+
+describe('equipment and training camps', () => {
+  it('supports pro-tier equipment and seasonal camp limits', () => {
+    let game = { ...createGame('캠프', '골드', '일반 유저', '유키'), credits: 5000 };
+    const combatBefore = game.stats.combat;
+    expect(equipmentCatalog.length).toBeGreaterThanOrEqual(8);
+
+    game = buyEquipment(game, 'pro-combat');
+    expect(game.equipment).toContain('pro-combat');
+    expect(game.stats.combat).toBe(combatBefore + 4);
+
+    const masteryBefore = game.mastery[game.main];
+    game = buyTrainingCamp(game, trainingCampCatalog[2].id);
+    expect(game.mastery[game.main]).toBe(masteryBefore + 6);
+    expect(seasonCampPurchases(game)).toBe(1);
+
+    game = buyTrainingCamp(game, trainingCampCatalog[0].id);
+    expect(seasonCampPurchases(game)).toBe(SEASON_CAMP_LIMIT);
+
+    const creditsAtLimit = game.credits;
+    const blocked = buyTrainingCamp(game, trainingCampCatalog[1].id);
+    expect(blocked.credits).toBe(creditsAtLimit);
+    expect(blocked.notices[0]).toContain('한도');
+  });
+
+  it('generates multiple competing scout offers per eligible tier', () => {
+    const ready = {
+      ...createGame('스카우트', '미스릴', '일반 유저', '유키'),
+      rp: 7600,
+      fame: 35,
+    };
+    const after = runSeason(ready, 'rank', createSeededRandom(42));
+    const amateurOffers = after.scoutOffers.filter((offer) => offer.league === '아마추어');
+    const mastersOffers = after.scoutOffers.filter((offer) => offer.league === '마스터즈');
+    expect(amateurOffers.length).toBeGreaterThanOrEqual(2);
+    expect(mastersOffers.length).toBeGreaterThanOrEqual(2);
   });
 });
 

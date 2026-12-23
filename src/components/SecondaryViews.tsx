@@ -1,37 +1,88 @@
-import { buyEquipment, equipmentCatalog, type Game } from '../engine/game';
+import { STAT_LABELS } from '../constants/ui';
+import {
+  buyEquipment,
+  buyTrainingCamp,
+  equipmentCatalog,
+  SEASON_CAMP_LIMIT,
+  seasonCampPurchases,
+  trainingCampCatalog,
+  type Game,
+  type StatKey,
+} from '../engine/game';
 
 type GameViewProps = { game: Game; onChange: (game: Game) => void };
 
 export function EquipmentShop({ game, onChange }: GameViewProps) {
+  const remainingCampSlots = Math.max(0, SEASON_CAMP_LIMIT - seasonCampPurchases(game));
+
   return (
-    <section className="shop panel">
-      <h2>커리어 장비 상점</h2>
-      <p>
-        커리어 크레딧은 이 팬게임의 창작 재화입니다. 랭크 경기로 얻고, 구매한 장비는 영구 능력치 보너스를
-        제공합니다.
-      </p>
-      <div className="shop-grid">
-        {equipmentCatalog.map((item) => {
-          const owned = game.equipment.includes(item.id);
-          return (
-            <article key={item.id}>
-              <p className="eyebrow">
-                {item.stat.toUpperCase()} +{item.amount}
-              </p>
-              <h3>{item.name}</h3>
-              <p>{item.desc}</p>
-              <b>{item.cost.toLocaleString()} C</b>
-              <button
-                disabled={owned || game.credits < item.cost}
-                onClick={() => onChange(buyEquipment(game, item.id))}
-              >
-                {owned ? '장착 완료' : game.credits < item.cost ? '크레딧 부족' : '구매·장착'}
-              </button>
-            </article>
-          );
-        })}
-      </div>
-    </section>
+    <div className="growth-shop">
+      <section className="shop panel">
+        <h2>커리어 장비 상점</h2>
+        <p>
+          커리어 크레딧은 이 팬게임의 창작 재화입니다. 랭크 경기로 얻고, 구매한 장비는 영구 능력치 보너스를
+          제공합니다.
+        </p>
+        <div className="shop-grid">
+          {equipmentCatalog.map((item) => {
+            const owned = game.equipment.includes(item.id);
+            return (
+              <article key={item.id}>
+                <p className="eyebrow">
+                  {STAT_LABELS[item.stat]} +{item.amount}
+                </p>
+                <h3>{item.name}</h3>
+                <p>{item.desc}</p>
+                <b>{item.cost.toLocaleString()} C</b>
+                <button
+                  disabled={owned || game.credits < item.cost}
+                  onClick={() => onChange(buyEquipment(game, item.id))}
+                >
+                  {owned ? '장착 완료' : game.credits < item.cost ? '크레딧 부족' : '구매·장착'}
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="shop panel">
+        <p className="eyebrow">SEASON TRAINING CAMP</p>
+        <h2>프리시즌 특별 캠프</h2>
+        <p>
+          여유 크레딧을 투자해 시즌당 최대 {SEASON_CAMP_LIMIT}회까지 집중 훈련을 받을 수 있습니다. (남은 기회{' '}
+          {remainingCampSlots}/{SEASON_CAMP_LIMIT}회)
+        </p>
+        <div className="shop-grid">
+          {trainingCampCatalog.map((camp) => {
+            const effects = [
+              ...Object.entries(camp.statGains).map(
+                ([key, value]) => `${STAT_LABELS[key as StatKey]} +${value}`,
+              ),
+              camp.masteryGain ? `주력 숙련도 +${camp.masteryGain}` : null,
+            ]
+              .filter(Boolean)
+              .join(' · ');
+            const disabled = game.credits < camp.cost || remainingCampSlots <= 0;
+            return (
+              <article key={camp.id}>
+                <p className="eyebrow">{effects}</p>
+                <h3>{camp.name}</h3>
+                <p>{camp.desc}</p>
+                <b>{camp.cost.toLocaleString()} C</b>
+                <button disabled={disabled} onClick={() => onChange(buyTrainingCamp(game, camp.id))}>
+                  {remainingCampSlots <= 0
+                    ? '이번 시즌 한도 소진'
+                    : game.credits < camp.cost
+                      ? '크레딧 부족'
+                      : '캠프 참가'}
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    </div>
   );
 }
 

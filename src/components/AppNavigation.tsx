@@ -1,11 +1,11 @@
 import type { Game } from '../engine/game';
-import { NAVIGATION_TABS, type NavigationTab } from '../constants/ui';
+import { NAVIGATION_TABS, type AppView, type NavigationTab } from '../constants/ui';
 import { SaveControls } from './SaveControls';
 
 type AppNavigationProps = {
   game: Game;
-  activeTab: NavigationTab;
-  onNavigate: (tab: NavigationTab) => void;
+  activeTab: AppView;
+  onNavigate: (tab: AppView) => void;
   onImport: (game: Game) => void;
   onReset: () => void;
   onRetire: () => void;
@@ -13,13 +13,10 @@ type AppNavigationProps = {
 
 const labels: Record<NavigationTab, string> = {
   대시보드: '홈',
-  '시즌 센터': '시즌',
-  '시즌 플랜': '훈련',
-  팀: '팀',
-  '장비 상점': '장비',
-  대회: '대회',
-  '선수 기록': '기록',
-  '게임 안내': '안내',
+  '시즌·대회': '시즌',
+  '팀·로스터': '팀',
+  '성장·상점': '상점',
+  '기록·명전': '기록',
 };
 
 export function AppNavigation({
@@ -48,10 +45,10 @@ export function AppNavigation({
       <details className="save-menu">
         <summary>더보기</summary>
         <div>
-          <button className="mobile-secondary" onClick={() => onNavigate('장비 상점')}>
-            장비 상점
-          </button>
-          <button className="mobile-secondary" onClick={() => onNavigate('게임 안내')}>
+          <button
+            className={activeTab === '게임 안내' ? 'active' : ''}
+            onClick={() => onNavigate('게임 안내')}
+          >
             게임 안내
           </button>
           <SaveControls game={game} onImport={onImport} onReset={onReset} onRetire={onRetire} />

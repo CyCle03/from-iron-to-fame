@@ -179,7 +179,76 @@ export const equipmentCatalog: Equipment[] = [
     amount: 4,
     desc: '중요한 교전의 집중력을 끌어올립니다.',
   },
+  {
+    id: 'pro-combat',
+    name: '커스텀 게이밍 기어',
+    cost: 1100,
+    stat: 'combat',
+    amount: 4,
+    desc: '프로급 장비로 교전 수행 능력을 끌어올립니다.',
+  },
+  {
+    id: 'pro-judgement',
+    name: '전술 리플레이 서버',
+    cost: 1250,
+    stat: 'judgement',
+    amount: 4,
+    desc: '리플레이 분석을 통해 상황 판단력을 높입니다.',
+  },
+  {
+    id: 'pro-mental',
+    name: '스포츠 멘탈 코칭',
+    cost: 1400,
+    stat: 'mental',
+    amount: 5,
+    desc: '전문 코칭으로 경기 중 멘탈을 단련합니다.',
+  },
+  {
+    id: 'pro-adapt',
+    name: '메타 시뮬레이터',
+    cost: 1550,
+    stat: 'adaptability',
+    amount: 5,
+    desc: '다양한 메타 변화에 적응하는 능력을 높입니다.',
+  },
 ];
+export type TrainingCamp = {
+  id: string;
+  name: string;
+  cost: number;
+  statGains: Partial<Record<StatKey, number>>;
+  masteryGain?: number;
+  desc: string;
+};
+export const trainingCampCatalog: TrainingCamp[] = [
+  {
+    id: 'camp-combat',
+    name: '전투 집중 캠프',
+    cost: 550,
+    statGains: { physical: 2, combat: 2 },
+    desc: '피지컬과 교전 감각을 함께 단련합니다.',
+  },
+  {
+    id: 'camp-macro',
+    name: '운영 집중 캠프',
+    cost: 600,
+    statGains: { macro: 2, judgement: 2 },
+    desc: '동선 운영과 상황 판단력을 집중 점검합니다.',
+  },
+  {
+    id: 'camp-mastery',
+    name: '주력 숙련도 캠프',
+    cost: 650,
+    statGains: { focus: 2 },
+    masteryGain: 6,
+    desc: '주력 실험체 숙련도와 집중력을 끌어올립니다.',
+  },
+];
+export const SEASON_CAMP_LIMIT = 2;
+export function seasonCampPurchases(g: Game): number {
+  const prefix = `S${g.season} 특별 캠프`;
+  return g.history.filter((entry) => entry.startsWith(prefix)).length;
+}
 const equipmentById = new Map(equipmentCatalog.map((item) => [item.id, item]));
 export const equipmentBonus = (g: { equipment?: string[] }) =>
   (g.equipment ?? []).reduce((sum, id) => sum + (equipmentById.get(id)?.amount ?? 0), 0);
@@ -849,31 +918,59 @@ function simulateSeason(g: Game, a: Action, random: RandomSource): Game {
 }
 function createScoutOffers(g: Game): ScoutOffer[] {
   if (seasonQualificationRp(g) < COMPETITION_RP.teamFormation || g.fame < 5) return [];
+  const amateurSalary = 420 + Math.floor(g.fame / 10) * 10;
   const offers: ScoutOffer[] = [
     {
       team: '네온 폭스',
       league: '아마추어',
-      salary: 420 + Math.floor(g.fame / 10) * 10,
+      salary: amateurSalary + 30,
       seasonsRemaining: 2,
-      signingBonus: 220,
+      signingBonus: 190,
+    },
+    {
+      team: '루미아 스파크',
+      league: '아마추어',
+      salary: amateurSalary - 20,
+      seasonsRemaining: 3,
+      signingBonus: 260,
     },
   ];
-  if (g.fame >= 30)
-    offers.push({
-      team: '아스트라 나이츠',
-      league: '마스터즈',
-      salary: 680 + Math.floor(g.fame / 8) * 10,
-      seasonsRemaining: 2,
-      signingBonus: 400,
-    });
+  if (g.fame >= 30) {
+    const mastersSalary = 680 + Math.floor(g.fame / 8) * 10;
+    offers.push(
+      {
+        team: '아스트라 나이츠',
+        league: '마스터즈',
+        salary: mastersSalary + 40,
+        seasonsRemaining: 2,
+        signingBonus: 360,
+      },
+      {
+        team: '발키리 팩',
+        league: '마스터즈',
+        salary: mastersSalary - 30,
+        seasonsRemaining: 3,
+        signingBonus: 470,
+      },
+    );
+  }
   if (canJoinKel(g))
-    offers.push({
-      team: 'KEL 블루 피닉스',
-      league: 'KEL',
-      salary: 1050,
-      seasonsRemaining: 3,
-      signingBonus: 700,
-    });
+    offers.push(
+      {
+        team: 'KEL 블루 피닉스',
+        league: 'KEL',
+        salary: 1080,
+        seasonsRemaining: 3,
+        signingBonus: 650,
+      },
+      {
+        team: 'KEL 솔라리스',
+        league: 'KEL',
+        salary: 1010,
+        seasonsRemaining: 2,
+        signingBonus: 820,
+      },
+    );
   return offers.filter((offer) => offer.team !== g.teamName);
 }
 export function runSeason(g: Game, a: Action, random: RandomSource = Math.random): Game {
@@ -980,8 +1077,25 @@ export function buyEquipment(g: Game, id: string): Game {
   n.credits -= item.cost;
   n.equipment = [...(n.equipment ?? []), id];
   n.stats[item.stat] = clamp(n.stats[item.stat] + item.amount);
-  n.history.unshift('장비 구매 · ' + item.name + ' · ' + item.stat + ' +' + item.amount);
+  n.history.unshift('장비 구매 · ' + item.name + ' · ' + statLabels[item.stat] + ' +' + item.amount);
   n.notices = [item.name + ' 장착 완료! 능력치가 올랐습니다.'];
+  return n;
+}
+export function buyTrainingCamp(g: Game, id: string): Game {
+  const camp = trainingCampCatalog.find((item) => item.id === id);
+  if (!camp) return g;
+  if (seasonCampPurchases(g) >= SEASON_CAMP_LIMIT)
+    return { ...g, notices: ['이번 시즌 특별 캠프 참가 한도(2회)를 모두 사용했습니다.'] };
+  if (g.credits < camp.cost) return { ...g, notices: ['특별 캠프 참가 크레딧이 부족합니다.'] };
+  const n = structuredClone(g);
+  n.credits -= camp.cost;
+  for (const [stat, gain] of Object.entries(camp.statGains)) {
+    const key = stat as StatKey;
+    n.stats[key] = clamp(n.stats[key] + (gain ?? 0));
+  }
+  if (camp.masteryGain) n.mastery[n.main] = clamp((n.mastery[n.main] ?? 0) + camp.masteryGain);
+  n.history.unshift(`S${n.season} 특별 캠프 · ${camp.name}`);
+  n.notices = [`${camp.name} 수료! 능력치가 성장했습니다.`];
   return n;
 }
 export function trainExperiment(g: Game, name: string): Game {

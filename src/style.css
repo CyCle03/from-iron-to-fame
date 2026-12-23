@@ -178,6 +178,7 @@ select {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
 }
 .app h1 {
   font-size: 32px;
@@ -221,8 +222,12 @@ select {
   min-height: 48px;
   white-space: nowrap;
 }
-.navigation-tabs button small {
+.navigation-tabs button span {
   display: none;
+}
+.navigation-tabs button small {
+  display: inline;
+  font-size: inherit;
 }
 .save-menu {
   position: relative;
@@ -357,7 +362,7 @@ li {
   .rank-hud {
     grid-column: 1 / -1;
   }
-  .app-navigation {
+  .app .app-navigation {
     position: fixed;
     z-index: 50;
     right: 0;
@@ -372,15 +377,19 @@ li {
   }
   .navigation-tabs {
     flex: 1;
-    justify-content: space-around;
+    justify-content: space-between;
+    gap: 2px;
   }
   .navigation-tabs button {
-    min-width: 52px;
-    padding: 8px 6px;
+    flex: 1;
+    min-width: 0;
+    padding: 8px 4px;
     font-size: 13px;
   }
-  .navigation-tabs button:nth-child(5),
-  .navigation-tabs button:nth-child(8) {
+  .navigation-tabs button span {
+    display: inline;
+  }
+  .navigation-tabs button small {
     display: none;
   }
   .save-menu summary {
@@ -531,6 +540,7 @@ li {
 .toast > span {
   color: var(--color-accent);
   font-weight: 800;
+  white-space: nowrap;
 }
 .toast button {
   width: 36px;
@@ -1232,7 +1242,13 @@ li {
 .season-columns h3 {
   margin: 5px 0;
 }
+.season-columns article > small {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-muted);
+}
 .season-columns article > b {
+  display: block;
   font-size: 23px;
   color: #f4bd55;
 }
@@ -1637,9 +1653,8 @@ li {
   }
 }
 .save-indicator {
-  position: absolute;
-  right: 24px;
-  top: 63px;
+  position: static;
+  display: block;
   color: #8ea1c8;
   font-size: 12px;
 }
@@ -3064,5 +3079,73 @@ li {
   .offer-terms dt,
   .offer-terms dd {
     font-size: 14px;
+  }
+}
+
+.hof-ready-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-color: var(--color-accent);
+  background: var(--color-surface-raised);
+}
+.hof-ready-banner button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: #160d16;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.contract-warning {
+  display: block;
+  margin: 6px 0;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.match-detail {
+  margin-top: var(--space-3);
+}
+.match-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--space-2);
+}
+@media (max-width: 640px) {
+  .hof-ready-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .match-table thead {
+    display: none;
+  }
+  .match-table tbody {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .match-table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-raised);
+  }
+  .match-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border: 0;
+    font-size: 13px;
+  }
+  .match-table td::before {
+    content: attr(data-label);
+    color: var(--color-muted);
+    font-size: 12px;
   }
 }

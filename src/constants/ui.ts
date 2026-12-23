@@ -2,18 +2,10 @@ import type { Action, StatKey } from '../engine/game';
 
 export const SAVE_KEY = 'iron-to-fame-save-v1';
 
-export const NAVIGATION_TABS = [
-  '대시보드',
-  '시즌 센터',
-  '시즌 플랜',
-  '팀',
-  '장비 상점',
-  '대회',
-  '선수 기록',
-  '게임 안내',
-] as const;
+export const NAVIGATION_TABS = ['대시보드', '시즌·대회', '팀·로스터', '성장·상점', '기록·명전'] as const;
 
 export type NavigationTab = (typeof NAVIGATION_TABS)[number];
+export type AppView = NavigationTab | '게임 안내';
 
 export const STAT_LABELS: Record<StatKey, string> = {
   physical: '피지컬',

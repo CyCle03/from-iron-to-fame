@@ -5,6 +5,7 @@ import {
   rankLabel,
   nextRankStep,
   type Action,
+  canReceiveHallHonor,
   hasExperimentTag,
   hyperCarryTankers,
   seasonInfo,
@@ -26,19 +27,18 @@ import { SeasonRecapSummary } from './components/SeasonRecapSummary';
 import { SeasonTurningPoint } from './components/SeasonTurningPoint';
 import { TeamHub } from './components/TeamHub';
 import { ToastProvider, useToast } from './components/ToastProvider';
-import { SEASON_ACTIONS, type NavigationTab } from './constants/ui';
+import { STAT_LABELS, type AppView } from './constants/ui';
 import { useCareerGame } from './hooks/useCareerGame';
 import { careerAchievements, type CareerAchievement } from './application/careerAchievements';
 import { AchievementSequence } from './components/AchievementSequence';
 import './style.css';
-const actions = SEASON_ACTIONS;
 function App() {
   const { game, setGame, resetGame } = useCareerGame();
   const { notify } = useToast();
   const [seasonStep, setSeasonStep] = useState(0);
   const [plannedAction, setPlannedAction] = useState<Action | null>(null);
   const [report, setReport] = useState<string | null>(null);
-  const [tab, setTab] = useState<NavigationTab>('대시보드');
+  const [tab, setTab] = useState<AppView>('대시보드');
   const [result, setResult] = useState<SeasonAdvanceResult['tournamentResult']>(null);
   const [showSeasonRecap, setShowSeasonRecap] = useState(false);
   const [achievements, setAchievements] = useState<CareerAchievement[]>([]);
@@ -80,6 +80,7 @@ function App() {
   );
   const rankStep = nextRankStep(game.rp);
   const nextGoal = nextCareerGoal(game);
+  const hallHonorReady = canReceiveHallHonor(game, '스타즈') || canReceiveHallHonor(game, '히어로즈');
   return (
     <main className="app">
       <header>
@@ -90,11 +91,6 @@ function App() {
           <h1>
             {game.name} <em>{rankLabel(game.rp)}</em>
           </h1>
-        </div>
-        <div className="rp">
-          <b>{game.rp}</b> RP
-          <br />
-          <small>행동력 {game.actionPoints}/3</small>
         </div>
         <small className="save-indicator">✓ 이 브라우저에 자동 저장됨</small>
         <div className="credits">C {game.credits.toLocaleString()}</div>
@@ -133,7 +129,6 @@ function App() {
       <div className="notice">✦ {report ?? game.notices[0]}</div>
       {tab === '대시보드' && (
         <>
-          {' '}
           <section className="career-track">
             <div>
               <p className="eyebrow">CAREER PATH</p>
@@ -157,6 +152,15 @@ function App() {
             </div>
             <button onClick={() => setSeasonStep(0)}>이번 시즌으로 도전하기</button>
           </section>
+          {hallHonorReady && (
+            <section className="hof-ready-banner panel">
+              <div>
+                <p className="eyebrow">HALL OF FAME READY</p>
+                <b>명예의 전당 선정 심사가 가능합니다</b>
+              </div>
+              <button onClick={() => setTab('기록·명전')}>기록·명전에서 확인 →</button>
+            </section>
+          )}
           <SeasonPlanner
             game={game}
             step={seasonStep}
@@ -168,27 +172,10 @@ function App() {
             onSelect={setPlannedAction}
             onRun={playWeek}
           />
+          <SeasonTurningPoint game={game} onChange={applyGameChange} />
+          <SeasonReport game={game} />
           <section className="season-unit">
-            <span>
-              성장 중점 ·{' '}
-              {(game.trainingFocus ?? [])
-                .map(
-                  (x) =>
-                    (
-                      ({
-                        physical: '피지컬',
-                        combat: '교전',
-                        macro: '운영',
-                        judgement: '판단',
-                        teamwork: '팀워크',
-                        mental: '멘탈',
-                        focus: '집중력',
-                        adaptability: '적응력',
-                      }) as Record<string, string>
-                    )[x],
-                )
-                .join(' · ')}
-            </span>
+            <span>성장 중점 · {(game.trainingFocus ?? []).map((x) => STAT_LABELS[x]).join(' · ')}</span>
             <b>{game.seasonEvent}</b>
             <span>이번 진행 단위</span>
             <b>
@@ -196,19 +183,16 @@ function App() {
             </b>
             <small>한 번의 선택으로 12주(1시즌)가 진행되며, 1년은 약 3개 시즌입니다.</small>
           </section>
-          <SeasonReport game={game} />
           <RankSnapshot matches={game.matches} title="최근 20경기" compact />
-          <SeasonTurningPoint game={game} onChange={applyGameChange} />
-          <HallOfFamePanel game={game} onChange={applyGameChange} />
           <section className="er-hud">
             <div className="portrait">{game.main.slice(0, 1)}</div>
             <div className="hud-bars">
               <div>
-                <span>시즌 운영</span>
+                <span>주력 숙련도</span>
                 <i className="mental">
-                  <i style={{ width: '100%' }} />
+                  <i style={{ width: `${game.mastery[game.main] ?? 0}%` }} />
                 </i>
-                <b>{game.lastSeasonSummary?.seasonCondition ?? '준비'}</b>
+                <b>{game.mastery[game.main] ?? 0}</b>
               </div>
               <div>
                 <span>멘탈</span>
@@ -219,7 +203,7 @@ function App() {
               </div>
             </div>
             <div className="hud-meta">
-              <small>실험체</small>
+              <small>주력 실험체</small>
               <b>{game.main}</b>
               <small>
                 역할 · {game.role ?? '기존 커리어'}
@@ -229,70 +213,51 @@ function App() {
               </small>
             </div>
             <div className="match-feed">
-              <small>대회 준비</small>
-              <b>마스터즈 D-28</b>
-              <span>랭크와 훈련으로 전력을 올리세요.</span>
+              <small>현재 리그 · 패치 메타</small>
+              <b>{game.careerLeague}</b>
+              <span>{game.seasonMeta.name}</span>
             </div>
           </section>
-          <section className="grid">
-            <article>
-              <h2>선수 상태</h2>
-              <div className="status">
+          <section className="panel">
+            <h2>선수 상태 · 조합</h2>
+            <div className="status">
+              <span>
+                역할 <b>{game.role ?? '기존 커리어'}</b>
+              </span>
+              <span>
+                팀원 역할 <b>{(game.teammateRoles ?? []).join(' · ')}</b>
+              </span>
+              <span>
+                팀원 실험체 <b>{(game.teammateExperiments ?? []).join(' · ') || '로스터 확정 대기'}</b>
+              </span>
+              <span>
+                대회 시그니처 <b>{game.signatureComp ?? '일반 조합'}</b>
+              </span>
+              <span>
+                검증 2인 시너지 <b>{game.duoSynergy ?? '없음'}</b>
+              </span>
+              <span>
+                조합 시너지{' '}
+                <b>
+                  {game.main === '아르다' &&
+                  (game.teammateRoles ?? []).includes('탱커') &&
+                  (game.teammateRoles ?? []).includes('근거리 딜러')
+                    ? '탱커 + 근접 딜러 · 아르다 시너지'
+                    : hasExperimentTag(game.main, '하이퍼캐리') &&
+                        (game.teammateRoles ?? []).includes('서포터') &&
+                        !(game.teammateExperiments ?? []).includes('아르다')
+                      ? (game.teammateExperiments ?? []).some((x) => hyperCarryTankers.includes(x))
+                        ? '서포터 + 보호 탱커 · 강화 캐리 보너스'
+                        : '서포터 동행 · 캐리 보너스'
+                      : '표준 조합'}
+                </b>
+              </span>
+              {hasExperimentTag(game.main, '하이퍼캐리') && (
                 <span>
-                  멘탈 <b>{game.morale}</b>
+                  플레이 태그 <b className="tag-hypercarry">하이퍼캐리</b>
                 </span>
-                <span>
-                  역할 <b>{game.role ?? '기존 커리어'}</b>
-                </span>
-                <span>
-                  팀원 역할 <b>{(game.teammateRoles ?? []).join(' · ')}</b>
-                </span>
-                <span>
-                  팀원 실험체 <b>{(game.teammateExperiments ?? []).join(' · ') || '로스터 확정 대기'}</b>
-                </span>
-                <span>
-                  대회 시그니처 <b>{game.signatureComp ?? '일반 조합'}</b>
-                </span>
-                <span>
-                  검증 2인 시너지 <b>{game.duoSynergy ?? '없음'}</b>
-                </span>
-                <span>
-                  시너지{' '}
-                  <b>
-                    {game.main === '아르다' &&
-                    (game.teammateRoles ?? []).includes('탱커') &&
-                    (game.teammateRoles ?? []).includes('근거리 딜러')
-                      ? '탱커 + 근접 딜러 · 아르다 시너지'
-                      : hasExperimentTag(game.main, '하이퍼캐리') &&
-                          (game.teammateRoles ?? []).includes('서포터') &&
-                          !(game.teammateExperiments ?? []).includes('아르다')
-                        ? (game.teammateExperiments ?? []).some((x) => hyperCarryTankers.includes(x))
-                          ? '서포터 + 보호 탱커 · 강화 캐리 보너스'
-                          : '서포터 동행 · 캐리 보너스'
-                        : '표준 조합'}
-                  </b>
-                </span>
-                <span>
-                  주력 <b>{game.main}</b>
-                </span>
-                {hasExperimentTag(game.main, '하이퍼캐리') && (
-                  <span>
-                    플레이 태그 <b className="tag-hypercarry">하이퍼캐리</b>
-                  </span>
-                )}
-                <span>
-                  숙련도 <b>{game.mastery[game.main]}</b>
-                </span>
-              </div>
-            </article>
-            <article>
-              <h2>다음 목표</h2>
-              <p>{nextGoal.title}</p>
-              <small>{nextGoal.detail}</small>
-              <button className="goal-cta" onClick={() => setTab('시즌 플랜')}>
-                시즌 계획 세우기 →
-              </button>
-            </article>
+              )}
+            </div>
           </section>
           <section className="panel core-stats">
             <h2>핵심 능력치</h2>
@@ -309,33 +274,26 @@ function App() {
           </section>
         </>
       )}
-      {tab === '시즌 센터' && <SeasonCenter game={game} />}
-      {tab === '시즌 플랜' && (
+      {tab === '시즌·대회' && (
         <>
-          <section className="actions">
-            <div className="season-action-intro">
-              <p className="eyebrow">SEASON PLAN</p>
-              <h2>한 가지 방향으로 시즌 전체를 운영합니다</h2>
-              <p>
-                선택한 성장 방향을 기준으로 12주 일정·회복일·경기 부담을 자동 조절합니다. 주마다 컨디션을
-                관리할 필요가 없습니다.
-              </p>
-            </div>
-            {actions.map((a) => (
-              <button key={a.id} onClick={() => playWeek(a.id)}>
-                <b>{a.title}</b>
-                <small>{a.desc}</small>
-              </button>
-            ))}
-          </section>
+          <SeasonCenter game={game} />
+          <TournamentView game={game} result={result} onChange={applyGameChange} />
+        </>
+      )}
+      {tab === '팀·로스터' && (
+        <>
+          <TeamHub game={game} onChange={applyGameChange} />
           <ExperimentPoolPanel game={game} onChange={applyGameChange} />
+        </>
+      )}
+      {tab === '성장·상점' && <EquipmentShop game={game} onChange={applyGameChange} />}
+      {tab === '기록·명전' && (
+        <>
+          <RankRecords game={game} />
+          <HallOfFamePanel game={game} onChange={applyGameChange} />
           <CareerArchivePanel game={game} onChange={applyGameChange} />
         </>
       )}
-      {tab === '팀' && <TeamHub game={game} onChange={applyGameChange} />}
-      {tab === '장비 상점' && <EquipmentShop game={game} onChange={applyGameChange} />}
-      {tab === '대회' && <TournamentView game={game} result={result} onChange={applyGameChange} />}
-      {tab === '선수 기록' && <RankRecords game={game} />}
       {tab === '게임 안내' && <GameGuide />}
       {achievements.length > 0 && (
         <AchievementSequence events={achievements} onClose={() => setAchievements([])} />
