@@ -24,6 +24,22 @@ describe('tournament engine', () => {
     expect(r.rounds.length).toBeLessThanOrEqual(9);
     expect(r.rounds.every((round) => round.place >= 1 && round.place <= 8)).toBe(true);
   });
+  it('models superMasters with Winner/Leader designated bans and 4-member daily roster', () => {
+    const game = createGame('슈퍼테스트', '이터니티', '피지컬 괴물', '유키');
+    game.teamName = '테스트 KEL';
+    game.careerLeague = 'KEL';
+    const r = simulateTournament(game, 'superMasters', createSeededRandom(2026));
+    expect(r.kind).toBe('superMasters');
+    expect(r.rounds.length).toBeGreaterThanOrEqual(1);
+    expect(r.rounds.length).toBeLessThanOrEqual(6);
+    expect(r.rounds.every((x) => !x.banned.includes(x.pick))).toBe(true);
+    if (r.rounds.length >= 2) {
+      expect(r.rounds[1].banRule).toBe('위너스 밴');
+      expect(r.rounds[1].designatedBan).toBeTruthy();
+    }
+    expect(r.note).toContain('위너스 밴');
+    expect(r.note).toContain('리더스 밴');
+  });
   it('models masters as a phase with circuit points', () => {
     const r = simulateTournament(createGame('테스트', '골드', '일반 유저', '유키'), 'masters');
     expect(r.rounds).toHaveLength(4);

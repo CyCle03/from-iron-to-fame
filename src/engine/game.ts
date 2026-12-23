@@ -239,10 +239,21 @@ export type TeamMember = {
 };
 export type CompetitionRecord = {
   season: number;
-  kind: '지역 컵' | '마스터즈' | 'LCQ' | '시즌 파이널' | 'KEL';
+  kind: '지역 컵' | '마스터즈' | 'LCQ' | '시즌 파이널' | 'KEL' | '슈퍼 마스터즈';
   stage: number;
   place: number;
   points: number;
+};
+export type SuperMastersStage = '예선' | '서바이벌' | '그룹' | '녹아웃' | '파이널';
+export type SuperMastersSeason = {
+  season: number;
+  phase: number;
+  points: number;
+  kelDirectSeed: boolean;
+  stageReached: SuperMastersStage | null;
+  dailyRoster: string[];
+  champion: string | null;
+  playerFinalPlace: number | null;
 };
 export type MastersStanding = {
   id: string;
@@ -311,6 +322,7 @@ export type Game = {
   teamMembers: TeamMember[];
   competitionHistory: CompetitionRecord[];
   mastersSeason: MastersSeason;
+  superMasters?: SuperMastersSeason;
   version: typeof CURRENT_SAVE_VERSION;
   name: string;
   rank: Rank;

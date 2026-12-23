@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { joinAmateurTeam, joinKel, promoteTeamToKel, type Game } from '../engine/game';
 import {
   canJoinAmateurTeam,
@@ -7,6 +8,14 @@ import {
   kelSelectionRequirementLabel,
   kelTeamPromotionRequirementLabel,
 } from '../engine/careerRules';
+import {
+  buildDailyRoster,
+  canEnterSuperMastersPhase,
+  canFinishSuperMasters,
+  currentSuperMastersSeason,
+  finishSuperMasters,
+  playSuperMastersPhase,
+} from '../engine/superMastersProgress';
 import type { TournamentResult } from '../engine/tournament';
 
 type TournamentViewProps = {
@@ -16,8 +25,14 @@ type TournamentViewProps = {
 };
 
 export function TournamentView({ game, result, onChange }: TournamentViewProps) {
+  const [superResult, setSuperResult] = useState<TournamentResult | null>(null);
   const qualificationRp = seasonQualificationRp(game);
+  const superMasters = currentSuperMastersSeason(game);
+  const dailyRoster = buildDailyRoster(game);
+  const activeResult = superResult ?? result;
   const competitionName = (kind: Game['competitionHistory'][number]['kind'], stage: number) => {
+    if (kind === '슈퍼 마스터즈')
+      return stage === 3 ? '슈퍼 마스터즈 파이널' : `슈퍼 마스터즈 페이즈 ${stage}`;
     if (kind !== '지역 컵') return kind;
     return stage === 1 ? '대통령배 KeG 지역대표선발전' : '대통령배 KeG 전국결선';
   };
@@ -71,6 +86,41 @@ export function TournamentView({ game, result, onChange }: TournamentViewProps) 
           <small>{kelSelectionRequirementLabel()}</small>
         </button>
       </div>
+      <h2>슈퍼 마스터즈 (2026 통합 최강전)</h2>
+      <div className="career-progress">
+        <b>
+          Phase {superMasters.phase}/2 · {superMasters.points} CP
+        </b>
+        <span>
+          {game.careerLeague === 'KEL' ? 'KEL 서바이벌 직행 시드' : '온라인 예선 출발'} ·{' '}
+          {superMasters.stageReached ? `최근 단계 ${superMasters.stageReached}` : '미참가'}
+        </span>
+        <small>데일리 4인 로스터: {dailyRoster.join(' · ')}</small>
+      </div>
+      <div className="tournament-buttons">
+        <button
+          disabled={!canEnterSuperMastersPhase(game)}
+          onClick={() => {
+            const step = playSuperMastersPhase(game);
+            if (step.tournamentResult) setSuperResult(step.tournamentResult);
+            onChange(step.game);
+          }}
+        >
+          <b>슈퍼 마스터즈 페이즈 진행</b>
+          <small>KEL·마스터즈 통합 · 위너스/리더스 밴</small>
+        </button>
+        <button
+          disabled={!canFinishSuperMasters(game)}
+          onClick={() => {
+            const step = finishSuperMasters(game);
+            if (step.tournamentResult) setSuperResult(step.tournamentResult);
+            onChange(step.game);
+          }}
+        >
+          <b>슈퍼 마스터즈 파이널 결선</b>
+          <small>16팀 체크포인트 파이널 (2페이즈 완료 후)</small>
+        </button>
+      </div>
       <h2>자동 참가 결과</h2>
       <p>자격을 충족한 대회는 시즌 진행과 함께 자동 처리됩니다. 아래에는 최근 결과만 표시합니다.</p>
       <div className="competition-results">
@@ -88,17 +138,24 @@ export function TournamentView({ game, result, onChange }: TournamentViewProps) 
           <small>미스릴 달성 후 전국 아마추어 대회부터 자동 참가합니다.</small>
         )}
       </div>
-      {result && (
+      {activeResult && (
         <article className="result">
-          <p className="eyebrow">{result.kind === 'masters' ? 'MASTERS PHASE' : 'KEL FINAL'}</p>
-          <h2>우승: {result.champion}</h2>
-          <p>
-            내 최고 순위 <b>{result.playerPlace}위</b> · 획득 서킷 포인트 <b>{result.circuitPoints}</b>
+          <p className="eyebrow">
+            {activeResult.kind === 'masters'
+              ? 'MASTERS PHASE'
+              : activeResult.kind === 'superMasters'
+                ? 'SUPER MASTERS'
+                : 'KEL FINAL'}
           </p>
-          <p>{result.note}</p>
+          <h2>우승: {activeResult.champion}</h2>
           <p>
-            마지막 라운드 전력 보정 · 메타 {result.modifiers.meta.toFixed(1)} · 실험체 숙련도{' '}
-            {result.modifiers.mastery.toFixed(1)} · 로스터 {result.modifiers.roster.toFixed(1)}
+            내 최고 순위 <b>{activeResult.playerPlace}위</b> · 획득 서킷 포인트{' '}
+            <b>{activeResult.circuitPoints}</b>
+          </p>
+          <p>{activeResult.note}</p>
+          <p>
+            마지막 라운드 전력 보정 · 메타 {activeResult.modifiers.meta.toFixed(1)} · 실험체 숙련도{' '}
+            {activeResult.modifiers.mastery.toFixed(1)} · 로스터 {activeResult.modifiers.roster.toFixed(1)}
           </p>
           <small>전력에 더해진 보정값입니다. 최종 순위는 경기 난수와 상대 전력에도 영향을 받습니다.</small>
           <table>
@@ -109,10 +166,11 @@ export function TournamentView({ game, result, onChange }: TournamentViewProps) 
                 <th>순위</th>
                 <th>체크포인트</th>
                 <th>이번 R 밴</th>
+                {activeResult.kind === 'superMasters' && <th>지정 밴</th>}
               </tr>
             </thead>
             <tbody>
-              {result.rounds.map((round) => (
+              {activeResult.rounds.map((round) => (
                 <tr key={round.round}>
                   <td data-label="라운드">{round.round}R</td>
                   <td data-label="선택 실험체">{round.pick}</td>
@@ -121,6 +179,11 @@ export function TournamentView({ game, result, onChange }: TournamentViewProps) 
                     {round.checkpoint ? (round.eligible ? '보유' : '미보유') : '-'}
                   </td>
                   <td data-label="이번 R 밴">{round.banned.length ? round.banned.join(' · ') : '-'}</td>
+                  {activeResult.kind === 'superMasters' && (
+                    <td data-label="지정 밴">
+                      {round.designatedBan ? `${round.banRule}: ${round.designatedBan}` : '-'}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

@@ -26,6 +26,7 @@ const COMPETITION_KINDS = new Set<CompetitionRecord['kind']>([
   'LCQ',
   '시즌 파이널',
   'KEL',
+  '슈퍼 마스터즈',
 ]);
 const STAT_KEYS = new Set<StatKey>([
   'physical',
@@ -72,7 +73,12 @@ const competitionRecords = (value: unknown): CompetitionRecord[] =>
     : [];
 
 const recognitionCap = (history: Game['competitionHistory']) => {
-  if (history.some((record) => record.kind === 'KEL' || record.kind === '시즌 파이널')) return 100;
+  if (
+    history.some(
+      (record) => record.kind === 'KEL' || record.kind === '시즌 파이널' || record.kind === '슈퍼 마스터즈',
+    )
+  )
+    return 100;
   if (history.some((record) => record.kind === '마스터즈' || record.kind === 'LCQ')) return 90;
   if (history.some((record) => record.kind === '지역 컵')) return 40;
   return 4;
