@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import type { Game } from '../engine/game';
 import { NAVIGATION_TABS, type AppView, type NavigationTab } from '../constants/ui';
 import { SaveControls } from './SaveControls';
@@ -27,6 +28,13 @@ export function AppNavigation({
   onReset,
   onRetire,
 }: AppNavigationProps) {
+  const menuRef = useRef<HTMLDetailsElement>(null);
+
+  const navigate = (tab: AppView) => {
+    if (menuRef.current) menuRef.current.open = false;
+    onNavigate(tab);
+  };
+
   return (
     <nav className="app-navigation" aria-label="주요 메뉴">
       <div className="navigation-tabs">
@@ -35,20 +43,17 @@ export function AppNavigation({
             key={tab}
             aria-current={activeTab === tab ? 'page' : undefined}
             className={activeTab === tab ? 'active' : ''}
-            onClick={() => onNavigate(tab)}
+            onClick={() => navigate(tab)}
           >
             <span>{labels[tab]}</span>
             <small>{tab}</small>
           </button>
         ))}
       </div>
-      <details className="save-menu">
+      <details ref={menuRef} className="save-menu">
         <summary>더보기</summary>
         <div>
-          <button
-            className={activeTab === '게임 안내' ? 'active' : ''}
-            onClick={() => onNavigate('게임 안내')}
-          >
+          <button className={activeTab === '게임 안내' ? 'active' : ''} onClick={() => navigate('게임 안내')}>
             게임 안내
           </button>
           <SaveControls game={game} onImport={onImport} onReset={onReset} onRetire={onRetire} />

@@ -36,6 +36,7 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: 'IBM Plex Sans KR', sans-serif;
+  word-break: keep-all;
   overflow-x: hidden;
 }
 button,
@@ -176,6 +177,7 @@ select {
 }
 .app header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
@@ -241,7 +243,7 @@ select {
 }
 .save-menu > div {
   position: absolute;
-  z-index: 20;
+  z-index: 90;
   right: 0;
   display: grid;
   width: 180px;
@@ -364,16 +366,15 @@ li {
   }
   .app .app-navigation {
     position: fixed;
-    z-index: 50;
+    z-index: 80;
     right: 0;
     bottom: 0;
     left: 0;
     margin: 0;
     padding: 6px 8px max(6px, env(safe-area-inset-bottom));
-    background: rgb(12 16 32 / 96%);
+    background: rgb(12 16 32 / 98%);
     border-top: 1px solid var(--color-border);
     border-bottom: 0;
-    backdrop-filter: blur(14px);
   }
   .navigation-tabs {
     flex: 1;
@@ -393,16 +394,18 @@ li {
     display: none;
   }
   .save-menu summary {
-    padding: 10px 8px;
-    font-size: 0;
-  }
-  .save-menu summary::after {
-    content: '더보기';
-    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 13px;
   }
   .save-menu > div {
-    right: 0;
-    bottom: 52px;
+    position: fixed;
+    z-index: 95;
+    right: 8px;
+    bottom: 64px;
   }
   .mobile-secondary {
     display: block;
@@ -1139,9 +1142,9 @@ li {
   }
 }
 .credits {
-  position: absolute;
-  right: 24px;
-  top: 94px;
+  position: static;
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 7px 11px;
   border: 1px solid #735f36;
   background: #211f2d;
