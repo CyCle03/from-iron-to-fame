@@ -10,7 +10,7 @@
 
 ## 필수 원칙
 
-1. **작업 전 관련 지식 검색.** 프로젝트명, 오류의 고유 문구, 기술·버전, 관련 태그로 검색한다. 예: `rg -n -i -F --glob '*.md' -- '<검색어>' ../dev-knowledge-base/projects ../dev-knowledge-base/knowledge ../dev-knowledge-base/lessons`. [knowledge-retrieval](../dev-knowledge-base/skills/knowledge-retrieval/SKILL.md)의 적용 조건·근거 확인 절차를 따른다.
+1. **작업 전 관련 지식 검색.** 프로젝트명, 오류의 고유 문구, 기술·버전, 관련 태그로 검색한다. 예: `rg -n -i -F --glob '*.md' -- '<검색어>' ../dev-knowledge-base/projects ../dev-knowledge-base/knowledge ../dev-knowledge-base/lessons` (Windows PowerShell에서 `rg` 미설치 시 `Select-String` 사용). [knowledge-retrieval](../dev-knowledge-base/skills/knowledge-retrieval/SKILL.md)의 적용 조건·근거 확인 절차를 따른다.
 2. **관련 문서만 읽는다.** README·문서 목록·필요한 소스와 테스트로 범위를 좁힌다. 저장소 전체를 훑거나 무관한 파일을 읽지 않는다.
 3. **적용한 KB 문서 경로를 남긴다.** 실제로 참고한 문서의 저장소 상대 경로를 작업 계획/보고 또는 관련 프로젝트 문서에 적는다. 매 작업마다 새 로그 문서를 만들 필요는 없다.
 4. **프로젝트 제약과 일반 지식을 구분한다.** 이 문서, `docs/*`, 테스트가 프로젝트 고유 제약이고 KB의 일반 지식은 후보다. 충돌하면 해당 작업 범위에서는 프로젝트 제약을 우선하되 KB 원문을 임의로 덮어쓰지 않고, 차이와 재검증 조건을 계획/보고에 남긴다.
