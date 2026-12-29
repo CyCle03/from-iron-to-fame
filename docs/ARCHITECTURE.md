@@ -92,7 +92,8 @@ flowchart TB
 - `src/engine/tournament.ts`: 마스터즈·KEL 결과 시뮬레이션을 담당한다.
 - `src/engine/save.ts`: 저장 데이터 검증·마이그레이션·기본값 보완을 담당한다.
 - `src/components/*`: 정책을 계산하지 않고 상태와 유스케이스 결과를 표현한다.
-- `src/hooks/useCareerGame.ts`: 브라우저 저장 수명주기와 UI 상태 연결만 맡는다.
+- `src/adapters/careerStorage.ts`: `CareerStorageAdapter`, `ProfileSaveEnvelope`, 로컬 `localStorage` 안전 폴백(`memory-only`·`save-failed`)과 향후 계정 로그인 기반 원격 프로필 저장·동기화 어댑터(`createRemoteCareerStorageAdapter`)를 제공한다.
+- `src/hooks/useCareerGame.ts`: 저장 어댑터와 선택적 로그인 세션(`ProfileSession`)을 받아 브라우저/원격 저장 수명주기와 UI 상태를 연결한다.
 - `src/hooks/useModalDialog.ts`: 저장·시즌 결산·성취 모달의 포커스 순환·복귀와 스크롤 잠금을 공유한다.
 
 ## 객체지향과 함수형 경계
@@ -115,7 +116,7 @@ npm run architecture:check
 
 ## 저장 호환성
 
-브라우저 키 `iron-to-fame-save-v1`을 유지하고 내부 `version`으로 스키마를 관리하며 현재 버전은 7이다. `migrateGameSave`는 알 수 없는 입력과 대회 이력의 각 항목을 검증하고 현재 버전의 필수 필드를 보완하며 공식 대회 이력에 맞지 않는 레거시 인지도를 안전한 범위로 교정한다. 가져온 JSON은 같은 마이그레이션을 거쳐 미리보기를 보여준 뒤 사용자가 적용할 때만 현재 커리어를 교체한다.
+브라우저 키 `iron-to-fame-save-v1`을 유지하고 내부 `version`으로 스키마를 관리하며 현재 버전은 7이다. `migrateGameSave`는 알 수 없는 입력과 대회 이력의 각 항목을 검증하고 현재 버전의 필수 필드를 보완하며 공식 대회 이력에 맞지 않는 레거시 인지도를 안전한 범위로 교정한다. `parseProfileEnvelope`/`parseProfileJson`은 기존 raw 저장 JSON과 향후 로그인 기반 `ProfileSaveEnvelope` 포맷을 모두 수용한다. 가져온 JSON은 같은 마이그레이션을 거쳐 미리보기를 보여준 뒤 사용자가 적용할 때만 현재 커리어를 교체한다.
 
 ## 검증
 

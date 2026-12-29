@@ -33,7 +33,7 @@ import { careerAchievements, type CareerAchievement } from './application/career
 import { AchievementSequence } from './components/AchievementSequence';
 import './style.css';
 function App() {
-  const { game, setGame, resetGame } = useCareerGame();
+  const { game, setGame, resetGame, storageStatus } = useCareerGame();
   const { notify } = useToast();
   const [seasonStep, setSeasonStep] = useState(0);
   const [plannedAction, setPlannedAction] = useState<Action | null>(null);
@@ -47,10 +47,20 @@ function App() {
     setGame(next);
     if (next.notices[0]) notify(next.notices[0]);
   };
+  const handleReset = () => {
+    resetGame();
+    setTab('대시보드');
+    setSeasonStep(0);
+    setPlannedAction(null);
+    setReport(null);
+    setResult(null);
+    setShowSeasonRecap(false);
+    setAchievements([]);
+  };
   if (game?.retired)
     return (
       <>
-        <RetiredCareer game={game} onChange={applyGameChange} onImport={setGame} onReset={resetGame} />
+        <RetiredCareer game={game} onChange={applyGameChange} onImport={setGame} onReset={handleReset} />
         {achievements.length > 0 && (
           <AchievementSequence events={achievements} onClose={() => setAchievements([])} />
         )}
@@ -92,7 +102,19 @@ function App() {
             {game.name} <em>{rankLabel(game.rp)}</em>
           </h1>
         </div>
-        <small className="save-indicator">✓ 이 브라우저에 자동 저장됨</small>
+        <small
+          className={
+            storageStatus === 'saved' || storageStatus === 'remote-synced'
+              ? 'save-indicator'
+              : 'save-indicator warning'
+          }
+        >
+          {storageStatus === 'remote-synced'
+            ? '✓ 계정 프로필에 동기화됨'
+            : storageStatus === 'saved'
+              ? '✓ 이 브라우저에 자동 저장됨'
+              : '⚠ 임시 저장 모드 · JSON 백업 권장'}
+        </small>
         <div className="credits">C {game.credits.toLocaleString()}</div>
         <div className="fame-hud">
           <small>인지도</small>
@@ -123,7 +145,7 @@ function App() {
         activeTab={tab}
         onNavigate={setTab}
         onImport={setGame}
-        onReset={resetGame}
+        onReset={handleReset}
         onRetire={() => applyGameChange(retireCareer(game))}
       />
       <div className="notice">✦ {report ?? game.notices[0]}</div>

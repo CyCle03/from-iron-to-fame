@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Game } from '../engine/game';
-import { getSavePreview, parseGameSave, serializeGameSave } from '../engine/save';
+import { getSavePreview, serializeGameSave } from '../engine/save';
+import { parseProfileJson } from '../adapters/careerStorage';
 import { useModalDialog } from '../hooks/useModalDialog';
 import { useToast } from './ToastProvider';
 
@@ -46,7 +47,7 @@ export function SaveControls({ game, onImport, onReset, onRetire }: SaveControls
 
   const inspectFile = async (file?: File) => {
     if (!file) return;
-    const imported = parseGameSave(await file.text());
+    const imported = parseProfileJson(await file.text());
     setPreview(imported);
     if (!imported) notify('불러올 수 없는 저장 파일입니다.', 'error');
     if (fileInput.current) fileInput.current.value = '';
@@ -112,6 +113,10 @@ export function SaveControls({ game, onImport, onReset, onRetire }: SaveControls
                   <b>{game.teamName ?? '무소속'}</b>
                 </span>
               </div>
+              <p className="official-note">
+                현재 로컬 브라우저 저장소를 사용 중입니다. JSON 백업·복원 포맷은 향후 계정 로그인 기반 프로필
+                동기화와 호환됩니다.
+              </p>
               <div className="save-actions">
                 <button onClick={exportSave}>JSON 백업 내려받기</button>
                 <button onClick={() => fileInput.current?.click()}>저장 파일 선택</button>

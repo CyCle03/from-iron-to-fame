@@ -74,12 +74,34 @@ export function saveCareerCard(game: Game) {
   drawText(ctx, game.awards[0] ? `• 대표 수상: ${game.awards[0]}` : '• 아직 수상 기록 없음', 650, y);
   ctx.font = '500 17px sans-serif';
   ctx.fillStyle = '#9aa9cb';
-  ctx.fillText('게임용 커리어 기록 · 실제 이터널 리턴 선수·대회 기록과 무관합니다.', 80, 555);
+  ctx.fillText('비공식 팬게임 커리어 기록 · 실제 이터널 리턴 선수·대회 기록과 무관합니다.', 80, 555);
   ctx.font = '700 22px sans-serif';
   ctx.fillStyle = '#f4bd55';
-  ctx.fillText('fame.elcherlab.com', 880, 555);
+  ctx.fillText('광물에서 명전까지 · 비공식 팬게임', 810, 555);
   const link = document.createElement('a');
   link.download = `${game.name}-커리어-카드.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
+}
+
+export function formatCareerShareText(game: Game): string {
+  const totals = careerTotals(game);
+  const lines = [
+    `[광물에서 명전까지] ${game.name} (${game.rank} · ${game.rp.toLocaleString()} RP)`,
+    `${game.retired ? `은퇴 S${game.retirementSeason}` : `현역 S${game.season}`} · ${game.role ?? '기존 커리어'} | 대표 실험체 ${totals.representative} (숙련도 ${game.mastery[totals.representative] ?? 0})`,
+    `소속: ${game.teamName ?? '무소속'} · 인지도 ${game.fame ?? 0}/100 · 트로피 ${game.trophies}개`,
+    `통산 대회 ${totals.events}회 (우승 ${totals.wins}회 · 포디움 ${totals.podiums}회)${game.hallOfFame ? ' · 명예의 전당 헌액' : ''}`,
+  ];
+  if (game.awards.length > 0) lines.push(`대표 수상: ${game.awards[0]}`);
+  return lines.join('\n');
+}
+
+export async function copyCareerShareText(game: Game): Promise<boolean> {
+  if (!navigator.clipboard?.writeText) return false;
+  try {
+    await navigator.clipboard.writeText(formatCareerShareText(game));
+    return true;
+  } catch {
+    return false;
+  }
 }

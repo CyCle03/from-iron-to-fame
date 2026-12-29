@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import {
   backgrounds,
   createGame,
@@ -13,6 +13,7 @@ import {
 } from '../engine/game';
 import { STAT_LABELS } from '../constants/ui';
 import { randomChoice } from '../engine/random';
+import { parseProfileJson } from '../adapters/careerStorage';
 
 type CreateCareerProps = { onCreate: (game: Game) => void };
 
@@ -22,13 +23,43 @@ export function CreateCareer({ onCreate }: CreateCareerProps) {
   const [rank, setRank] = useState<Rank>('아이언');
   const [background, setBackground] = useState<Background>('일반 유저');
   const [role, setRole] = useState<Role>('근거리 딜러');
+  const [selectedExperiment, setSelectedExperiment] = useState('');
   const [focusA, setFocusA] = useState<StatKey>('physical');
   const [focusB, setFocusB] = useState<StatKey>('macro');
+  const [importError, setImportError] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const chooseRole = (nextRole: Role) => {
+    setRole(nextRole);
+    setSelectedExperiment('');
+  };
 
   const begin = () => {
     const candidates = roleExperiments[role];
-    const main = randomChoice(candidates);
+    const main = selectedExperiment || randomChoice(candidates);
     onCreate(createGame(name.trim() || '루미아 신인', rank, background, role, main, [focusA, focusB]));
+  };
+
+  const quickStart = () => {
+    const randomBg = randomChoice(Object.keys(backgrounds) as Background[]);
+    const randomRole = randomChoice(Object.keys(roleExperiments) as Role[]);
+    const randomMain = randomChoice(roleExperiments[randomRole]);
+    onCreate(createGame('루미아 신인', '아이언', randomBg, randomRole, randomMain, ['physical', 'macro']));
+  };
+
+  const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setImportError(false);
+    try {
+      const imported = parseProfileJson(await file.text());
+      if (imported) onCreate(imported);
+      else setImportError(true);
+    } catch {
+      setImportError(true);
+    } finally {
+      if (fileInput.current) fileInput.current.value = '';
+    }
   };
 
   return (
@@ -37,6 +68,29 @@ export function CreateCareer({ onCreate }: CreateCareerProps) {
       <h1>
         광물에서 <em>명전까지</em>
       </h1>
+      <p className="lead">
+        아이언 신인에서 마스터즈·KEL·명예의 전당까지 도전하는 이터널 리턴 e스포츠 선수 육성 시뮬레이션
+      </p>
+      <div className="quick-start-bar">
+        <button type="button" className="primary" onClick={quickStart}>
+          ⚡ 빠른 시작 (랜덤 신인)
+        </button>
+        <button type="button" onClick={() => fileInput.current?.click()}>
+          저장 파일 불러오기
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(event) => void handleImportFile(event)}
+        />
+      </div>
+      {importError && (
+        <p className="form-error" role="alert">
+          불러올 수 없는 저장 파일입니다. JSON 백업 파일을 확인해 주세요.
+        </p>
+      )}
       <section>
         {step === 0 && (
           <>
@@ -70,23 +124,37 @@ export function CreateCareer({ onCreate }: CreateCareerProps) {
               </button>
             </div>
             <div className="backgrounds">
-              {Object.entries(backgrounds).map(([key, value]) => (
-                <button
-                  key={key}
-                  className={background === key ? 'selected' : ''}
-                  onClick={() => setBackground(key as Background)}
-                >
-                  <b>{key}</b>
-                  <small>{value.desc}</small>
-                </button>
-              ))}
+              {Object.entries(backgrounds).map(([key, value]) => {
+                const entries = Object.entries(value.buffs) as [StatKey, number][];
+                return (
+                  <button
+                    type="button"
+                    key={key}
+                    className={background === key ? 'selected' : ''}
+                    onClick={() => setBackground(key as Background)}
+                  >
+                    <b>{key}</b>
+                    <span className="buff-list">
+                      {entries.length > 0 ? (
+                        entries.map(([statKey, delta]) => (
+                          <em key={statKey} className={delta > 0 ? 'buff-up' : 'buff-down'}>
+                            {STAT_LABELS[statKey]} {delta > 0 ? `+${delta}` : delta}
+                          </em>
+                        ))
+                      ) : (
+                        <em className="buff-neutral">모든 능력치 균등 (±0)</em>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </>
         )}
         {step === 1 && (
           <>
             <h2>플레이 역할군</h2>
-            <p>주력 실험체는 선택한 역할군 안에서 무작위로 정해집니다.</p>
+            <p>역할군을 고른 뒤 주력 실험체를 직접 지정하거나 무작위로 배정받을 수 있습니다.</p>
             <div className="selection-heading">
               <div>
                 <b>선호 역할</b>
@@ -95,7 +163,7 @@ export function CreateCareer({ onCreate }: CreateCareerProps) {
               <button
                 type="button"
                 onClick={() =>
-                  setRole(randomChoice(Object.keys(roleExperiments) as Role[], Math.random, role))
+                  chooseRole(randomChoice(Object.keys(roleExperiments) as Role[], Math.random, role))
                 }
               >
                 🎲 역할군 랜덤
@@ -107,7 +175,7 @@ export function CreateCareer({ onCreate }: CreateCareerProps) {
                   type="button"
                   key={item}
                   className={role === item ? 'selected' : ''}
-                  onClick={() => setRole(item as Role)}
+                  onClick={() => chooseRole(item as Role)}
                 >
                   <b>{item}</b>
                   <small>
@@ -120,6 +188,20 @@ export function CreateCareer({ onCreate }: CreateCareerProps) {
                 </button>
               ))}
             </fieldset>
+            <label className="experiment-select">
+              주력 실험체 (선택)
+              <select
+                value={selectedExperiment}
+                onChange={(event) => setSelectedExperiment(event.target.value)}
+              >
+                <option value="">역할군 내 무작위 배정 (추천)</option>
+                {roleExperiments[role].map((experiment) => (
+                  <option key={experiment} value={experiment}>
+                    {experiment}
+                  </option>
+                ))}
+              </select>
+            </label>
           </>
         )}
         {step === 2 && (
@@ -158,26 +240,35 @@ export function CreateCareer({ onCreate }: CreateCareerProps) {
               <span>
                 {rank} · {background} · {role}
               </span>
+              <span>주력 실험체 · {selectedExperiment || '역할군 내 무작위 배정'}</span>
               <span>
                 성장 중점 · {STAT_LABELS[focusA]} · {STAT_LABELS[focusB]}
               </span>
-              <small>주력 실험체와 3인 스쿼드는 커리어 시작 시 정해집니다.</small>
+              <small>3인 스쿼드와 초기 팀원 조합은 커리어 시작 시 정해집니다.</small>
             </div>
           </>
         )}
         <div className="wizard-actions">
-          {step > 0 && <button onClick={() => setStep(step - 1)}>이전</button>}
+          {step > 0 && (
+            <button type="button" onClick={() => setStep(step - 1)}>
+              이전
+            </button>
+          )}
           {step < 3 ? (
-            <button className="primary" onClick={() => setStep(step + 1)}>
+            <button type="button" className="primary" onClick={() => setStep(step + 1)}>
               다음
             </button>
           ) : (
-            <button className="primary" onClick={begin}>
+            <button type="button" className="primary" onClick={begin}>
               커리어 시작
             </button>
           )}
         </div>
       </section>
+      <p className="official-note fan-disclaimer">
+        이 게임은 이터널 리턴 IP를 활용한 비공식 팬 시뮬레이션이며, 님블뉴런의 공식 콘텐츠가 아닙니다. 등장
+        팀·선수·대회 기록은 게임용 가상 시뮬레이션입니다.
+      </p>
     </main>
   );
 }

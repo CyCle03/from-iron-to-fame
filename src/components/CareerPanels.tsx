@@ -14,7 +14,7 @@ import {
   roleForExperiment,
   type Game,
 } from '../engine/game';
-import { saveCareerCard } from '../utils/careerCard';
+import { copyCareerShareText, saveCareerCard } from '../utils/careerCard';
 import { scoutOfferContext, starterSwapImpact } from '../engine/careerRules';
 import { SaveControls } from './SaveControls';
 
@@ -188,7 +188,12 @@ export function RosterPanel({ game, onChange }: GamePanelProps) {
 
 export function CareerArchivePanel({ game, onChange }: GamePanelProps) {
   const [confirmRetire, setConfirmRetire] = useState(false);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const totals = careerTotals(game);
+  const copySummary = async () => {
+    const ok = await copyCareerShareText(game);
+    setCopyState(ok ? 'copied' : 'failed');
+  };
   return (
     <section className="panel archive-panel">
       <p className="eyebrow">CAREER ARCHIVE</p>
@@ -209,6 +214,18 @@ export function CareerArchivePanel({ game, onChange }: GamePanelProps) {
       </div>
       <p>팀 이력 · {game.teamHistory.join(' → ') || '무소속'}</p>
       <p>수상 · {game.awards.join(' · ') || '아직 수상 기록 없음'}</p>
+      <div className="share-actions">
+        <button type="button" onClick={() => saveCareerCard(game)}>
+          커리어 카드 저장
+        </button>
+        <button type="button" onClick={() => void copySummary()}>
+          {copyState === 'copied'
+            ? '커리어 요약 복사됨 ✓'
+            : copyState === 'failed'
+              ? '복사 실패 · 다시 시도'
+              : '커리어 요약 복사'}
+        </button>
+      </div>
       {confirmRetire ? (
         <>
           <p className="official-note">
@@ -235,7 +252,12 @@ type RetiredCareerProps = GamePanelProps & {
 };
 
 export function RetiredCareer({ game, onChange, onImport, onReset }: RetiredCareerProps) {
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const totals = careerTotals(game);
+  const copySummary = async () => {
+    const ok = await copyCareerShareText(game);
+    setCopyState(ok ? 'copied' : 'failed');
+  };
   const progress = hallOfFameProgress(game);
   const majorTitles = majorTitleCount(game);
   const mvps = mvpCount(game);
@@ -283,7 +305,18 @@ export function RetiredCareer({ game, onChange, onImport, onReset }: RetiredCare
         </div>
         <p>팀 이력 · {game.teamHistory.join(' → ') || '무소속'}</p>
         <p>수상 · {game.awards.join(' · ') || '수상 없음'}</p>
-        <button onClick={() => saveCareerCard(game)}>커리어 카드 저장</button>
+        <div className="share-actions">
+          <button type="button" onClick={() => saveCareerCard(game)}>
+            커리어 카드 저장
+          </button>
+          <button type="button" onClick={() => void copySummary()}>
+            {copyState === 'copied'
+              ? '커리어 요약 복사됨 ✓'
+              : copyState === 'failed'
+                ? '복사 실패 · 다시 시도'
+                : '커리어 요약 복사'}
+          </button>
+        </div>
         <div className="archive-stats">
           <span>
             메이저 우승 <b>{majorTitles}</b>

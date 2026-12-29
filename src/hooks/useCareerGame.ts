@@ -1,34 +1,83 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { Game } from '../engine/game';
-import { migrateGameSave } from '../engine/save';
-import { SAVE_KEY } from '../constants/ui';
+import {
+  loadLocalCareerSync,
+  removeLocalCareerSync,
+  saveLocalCareerSync,
+  type CareerStorageAdapter,
+  type ProfileSession,
+  type StorageStatus,
+} from '../adapters/careerStorage';
 
-function loadSavedGame(): Game | null {
-  const saved = localStorage.getItem(SAVE_KEY);
-  if (!saved) return null;
+export type { ProfileSession, StorageStatus };
 
-  try {
-    const migrated = migrateGameSave(JSON.parse(saved));
-    if (migrated) return migrated;
-  } catch {
-    // Invalid JSON is handled by removing the unusable save below.
-  }
+export type UseCareerGameOptions = {
+  adapter?: CareerStorageAdapter;
+  session?: ProfileSession | null;
+};
 
-  localStorage.removeItem(SAVE_KEY);
-  return null;
-}
+export function useCareerGame(options?: UseCareerGameOptions) {
+  const adapter = options?.adapter;
+  const session = options?.session ?? null;
 
-export function useCareerGame() {
-  const [game, setGame] = useState<Game | null>(loadSavedGame);
+  const [initialState] = useState(() => loadLocalCareerSync());
+  const [game, setGameState] = useState<Game | null>(initialState.game);
+  const [storageStatus, setStorageStatus] = useState<StorageStatus>(initialState.status);
 
   useEffect(() => {
-    if (game) localStorage.setItem(SAVE_KEY, JSON.stringify(game));
-  }, [game]);
+    if (!adapter || adapter.mode !== 'remote' || !session?.accountId) return;
 
-  const resetGame = () => {
-    localStorage.removeItem(SAVE_KEY);
-    setGame(null);
+    let cancelled = false;
+    void adapter.load(session).then((loaded) => {
+      if (cancelled) return;
+      if (loaded.game) setGameState(loaded.game);
+      setStorageStatus(loaded.status);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [adapter, session]);
+
+  const setGame = useCallback(
+    (next: Game | null) => {
+      setGameState(next);
+      if (!next) return;
+
+      if (adapter && adapter.mode === 'remote' && session?.accountId) {
+        void adapter.save(next, session).then((nextStatus) => {
+          setStorageStatus(nextStatus);
+        });
+        return;
+      }
+
+      setStorageStatus((previous) => saveLocalCareerSync(next, undefined, previous));
+    },
+    [adapter, session],
+  );
+
+  const resetGame = useCallback(() => {
+    setGameState(null);
+    if (adapter && adapter.mode === 'remote' && session?.accountId) {
+      void adapter.remove(session);
+      return;
+    }
+    removeLocalCareerSync();
+  }, [adapter, session]);
+
+  const syncProfile = useCallback(async () => {
+    if (!adapter) return;
+    const loaded = await adapter.load(session);
+    if (loaded.game) setGameState(loaded.game);
+    setStorageStatus(loaded.status);
+  }, [adapter, session]);
+
+  return {
+    game,
+    setGame,
+    resetGame,
+    storageStatus,
+    storageMode: adapter?.mode ?? 'local',
+    syncProfile,
   };
-
-  return { game, setGame, resetGame };
 }
