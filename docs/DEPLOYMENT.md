@@ -87,6 +87,21 @@ sha256sum /tmp/fame-asset dist/assets/<asset>
 - 서버 소스 checkout의 fast-forward는 이미 교체된 `dist/index.html` 및 새 해시 자산을 덮을 수 있어 Git이 거부했다. `reset`·`stash`·강제 checkout을 하지 않고 기존 checkout HEAD `1337e85`를 유지했다. **서비스되는 정적 산출물의 소스는 `5ad8234`이고 서버 checkout HEAD와 다르다.** 실제 배포 기준과 롤백은 성공 릴리스 `release.json`·매니페스트로 판단하며, 서버 checkout에서 재빌드하지 않는다.
 - 기능 커밋의 main 반영은 후속 PR 요청 전에 완료됐다. 이후 배포·검증 기록은 별도 release 브랜치에서 main 대상 PR로 검토한다. KB는 프로젝트와 별도 저장소·커밋으로 관리한다.
 
+## 배포 완료 기록 (2026-12-30)
+
+- 사용자 승인으로 PR #2(`feat/lumia-worlds-quality-upgrade` → `main`, 머지 커밋 `44fa4e3`)를 `main`에 반영했다. 로컬 Windows·Node `v22.18.0`·npm `11.4.1`에서 `npm run check`(포맷 → 58모듈 아키텍처 → 린트 → 타입 → 36파일 131테스트 → Vite 빌드) 전체가 통과했다.
+- 릴리스 ID: `20261230T145100Z-44fa4e3`. 기존 문서 루트 `/home/ubuntu/from-iron-to-fame/dist`를 유지하고 백업(`/home/ubuntu/deployments/from-iron-to-fame/backups/20261230T145100Z-44fa4e3/`)과 이전 해시 자산 보존 후 `renameat2(RENAME_EXCHANGE)` (`aarch64`)로 무중단 원자 교체했다. 롤백 경로는 같은 백업 아래 `previous-dist`다.
+- 공개 HTTPS (`https://fame.elcherlab.com/`) 응답 3개 파일의 SHA-256이 로컬 산출물과 모두 일치했다.
+
+| 산출물                      | SHA-256                                                            |
+| --------------------------- | ------------------------------------------------------------------ |
+| `index.html`                | `335e7e972db98c5c7a344089187f7c68d233f18978023c9dadb6545a28ef5f65` |
+| `assets/index-CWk4fgeI.css` | `86285e9298eb118897f8b5de4d52932b438a31b4ecc0f4cd252d206273e59498` |
+| `assets/index-J0nFq9rr.js`  | `584486f565cec7d9575eb06673564a26d45a1df0c5f802d910c80798b5ca3d9d` |
+
+- Caddyfile 해시(`01d24572ccde6f1d208be9d99134f5204b9c96e52b5b705a80915c2e0bf58371`)가 전후 동일하고 Caddy는 `active` 상태를 유지했다. 설정 변경·설치·재시작·reload는 수행하지 않았다.
+- 운영 Ego Browser(`https://fame.elcherlab.com/`, `1440×900`) 스모크에서 티어 엠블럼(1), 루미아 e스포츠 속보(2), 16종 커리어 업적 진열장(16) 렌더링을 확인한 뒤 테스트로 생성한 합성 저장만 정리했다.
+
 ## 제안 심볼릭 링크 레이아웃 (미적용)
 
 ```text
