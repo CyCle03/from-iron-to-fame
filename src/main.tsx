@@ -30,6 +30,7 @@ import { careerAchievements, type CareerAchievement } from './application/career
 import { AchievementSequence } from './components/AchievementSequence';
 import { SquadSynergyHud } from './components/SquadSynergyHud';
 import { LeaderboardPanel } from './components/LeaderboardPanel';
+import { MilestoneShelf } from './components/MilestoneShelf';
 import './style.css';
 function App() {
   const auth = useElcherlabAuth();
@@ -393,6 +394,7 @@ function App() {
       {tab === '기록·명전' && (
         <>
           <RankRecords game={game} />
+          <MilestoneShelf game={game} />
           <HallOfFamePanel game={game} onChange={applyGameChange} />
           <CareerArchivePanel game={game} onChange={applyGameChange} />
           <LeaderboardPanel game={game} session={auth.session} />

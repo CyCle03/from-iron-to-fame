@@ -4342,3 +4342,103 @@ input[type='file'][hidden] {
     right: 12px;
   }
 }
+
+/* Career Milestones & Trophy Case */
+.milestone-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.milestone-head h2 {
+  margin: 4px 0 0;
+}
+.milestone-percent {
+  font-size: 24px;
+  color: var(--color-accent);
+}
+.milestone-bar {
+  margin: 12px 0 14px;
+  height: 9px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+  overflow: hidden;
+}
+.milestone-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent), var(--color-success));
+  transition: width 0.3s ease;
+}
+.milestone-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.milestone-card {
+  margin-top: 0;
+  padding: 15px;
+  border-radius: var(--radius-md);
+  background: #11182d;
+  border: 1px solid var(--color-border);
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.milestone-card.locked {
+  opacity: 0.72;
+}
+.milestone-card.unlocked.tier-bronze {
+  border-color: rgb(199 138 98 / 65%);
+}
+.milestone-card.unlocked.tier-silver {
+  border-color: rgb(185 198 219 / 68%);
+}
+.milestone-card.unlocked.tier-gold {
+  border-color: rgb(244 189 85 / 72%);
+  background: linear-gradient(155deg, rgb(244 189 85 / 10%), #11182d 65%);
+}
+.milestone-card.unlocked.tier-mythic {
+  border-color: rgb(255 95 158 / 75%);
+  background: linear-gradient(155deg, rgb(255 95 158 / 12%), rgb(179 136 255 / 8%) 45%, #11182d 75%);
+}
+.milestone-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.milestone-icon {
+  font-size: 20px;
+}
+.milestone-state {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 7%);
+  color: var(--color-muted);
+}
+.milestone-state.done {
+  background: rgb(98 217 168 / 18%);
+  color: var(--color-success);
+}
+.milestone-card h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--color-text);
+}
+.milestone-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+.milestone-card small {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-accent);
+}

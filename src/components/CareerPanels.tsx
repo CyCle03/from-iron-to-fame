@@ -19,6 +19,7 @@ import { scoutOfferContext, starterSwapImpact } from '../engine/careerRules';
 import { evaluatePatchNotes, evaluatePoolFlexibility } from '../engine/playerInsights';
 import { SaveControls } from './SaveControls';
 import { LeaderboardPanel } from './LeaderboardPanel';
+import { MilestoneShelf } from './MilestoneShelf';
 
 type GamePanelProps = {
   game: Game;
@@ -375,6 +376,7 @@ export function RetiredCareer({ game, onChange, onImport, onReset }: RetiredCare
         </button>
         {missing.length > 0 && <p className="official-note">미충족 조건: {missing.join(' · ')}</p>}
       </section>
+      <MilestoneShelf game={game} />
       <LeaderboardPanel game={game} />
     </main>
   );
