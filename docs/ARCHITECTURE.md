@@ -124,6 +124,12 @@ npm run architecture:check
 
 브라우저 키 `iron-to-fame-save-v1`을 유지하고 내부 `version`으로 스키마를 관리하며 현재 버전은 7이다. `migrateGameSave`는 알 수 없는 입력과 대회 이력의 각 항목을 검증하고 현재 버전의 필수 필드를 보완하며 공식 대회 이력에 맞지 않는 레거시 인지도를 안전한 범위로 교정한다. `parseProfileEnvelope`/`parseProfileJson`은 기존 raw 저장 JSON과 향후 로그인 기반 `ProfileSaveEnvelope` 포맷을 모두 수용한다. 가져온 JSON은 같은 마이그레이션을 거쳐 미리보기를 보여준 뒤 사용자가 적용할 때만 현재 커리어를 교체한다.
 
+### 루미아 월드(LumiA. Worlds) 이관 경계
+
+- **이관 가능 범위**: `ProfileSaveEnvelope`(`schemaVersion`, `updatedAt`, `accountId`, `save`)와 `CareerStorageAdapter` 경계 덕분에 커리어 세이브 데이터와 랭킹 기록은 `RemoteProfileTransport` 구현체 교체 또는 JSON 내보내기→가져오기로 손실 없이 이관할 수 있다.
+- **이관 제외 범위**: `elcherlab-auth`의 회원 자격 증명(`identity.users` 아이디·비밀번호 해시)은 보안 및 개인정보 보호 원칙상 외부 플랫폼으로 직접 이관하지 않는다. 추후 자체 DB 도입 후 루미아 월드 계정과 연결할 때는 비밀번호 이동 없이 **JSON 백업 복원** 또는 **1회성 이관 코드 기반 계정 매핑(`elcherlab_uid → lumia_uid`)**으로 커리어 데이터만 이전한다.
+- **1월 5일 루미아 월드 가이드 공개 시 확인 항목**: ① 내장 유저 식별자·클라우드 세이브 SDK 제공 여부, ② 유료화 이후 별도 서버 구축 지원 시 외부 API 연결 허용 여부, ③ 포털 iframe 내 `localStorage`·파일 입출력 허용 범위(`memory-only` 폴백은 적용됨).
+
 ## 검증
 
 ```bash
