@@ -15,7 +15,9 @@ import {
 import { STAT_LABELS } from '../constants/ui';
 import { randomChoice } from '../engine/random';
 import { parseProfileJson } from '../adapters/careerStorage';
+import { playSound } from '../adapters/soundEngine';
 import { AuthControls, type AuthControlsProps } from './AuthControls';
+import { RoleIcon, TierEmblem } from './GameBadges';
 
 type CreateCareerProps = { onCreate: (game: Game) => void; auth?: AuthControlsProps };
 
@@ -32,8 +34,13 @@ export function CreateCareer({ onCreate, auth }: CreateCareerProps) {
   const fileInput = useRef<HTMLInputElement>(null);
 
   const goToStep = (nextStep: number) => {
+    playSound('click');
     setStep(nextStep);
-    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.scrollTo === 'function' &&
+      !navigator.userAgent.includes('jsdom')
+    ) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -114,7 +121,9 @@ export function CreateCareer({ onCreate, auth }: CreateCareerProps) {
               <input value={name} onChange={(event) => setName(event.target.value)} maxLength={12} />
             </label>
             <label>
-              시작 랭크
+              <span className="rank-select-heading">
+                시작 랭크 <TierEmblem rank={rank} size={20} />
+              </span>
               <select value={rank} onChange={(event) => setRank(event.target.value as Rank)}>
                 {ranks.map((item) => (
                   <option key={item}>{item}</option>
@@ -205,7 +214,9 @@ export function CreateCareer({ onCreate, auth }: CreateCareerProps) {
                   className={role === item ? 'selected' : ''}
                   onClick={() => chooseRole(item as Role)}
                 >
-                  <b>{item}</b>
+                  <b className="inline-role-label">
+                    <RoleIcon role={item as Role} size={16} /> {item}
+                  </b>
                   <small>
                     {roleDescriptions[item as Role]} · {roleExperiments[item as Role].length}명
                   </small>

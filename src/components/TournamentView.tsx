@@ -18,6 +18,8 @@ import {
 } from '../engine/superMastersProgress';
 import type { TournamentResult } from '../engine/tournament';
 import { buildTournamentHighlights } from '../engine/tournamentHighlights';
+import { playSound } from '../adapters/soundEngine';
+import { RoleIcon } from './GameBadges';
 
 type TournamentViewProps = {
   game: Game;
@@ -27,10 +29,15 @@ type TournamentViewProps = {
 
 export function TournamentView({ game, result, onChange }: TournamentViewProps) {
   const [superResult, setSuperResult] = useState<TournamentResult | null>(null);
+  const [selectedRound, setSelectedRound] = useState<number | null>(null);
   const qualificationRp = seasonQualificationRp(game);
   const superMasters = currentSuperMastersSeason(game);
   const dailyRoster = buildDailyRoster(game);
   const activeResult = superResult ?? result;
+  const focusedRound =
+    activeResult?.rounds.find((round) => round.round === selectedRound) ??
+    activeResult?.rounds.at(-1) ??
+    null;
   const competitionName = (kind: Game['competitionHistory'][number]['kind'], stage: number) => {
     if (kind === '마스터즈') return `마스터즈 ${stage}단계`;
     if (kind === '슈퍼 마스터즈')
@@ -67,14 +74,18 @@ export function TournamentView({ game, result, onChange }: TournamentViewProps) 
         <b>{game.teamName ?? '팀 미정'}</b>
         <div className="member-grid">
           <span>
-            <b>{game.name}</b>
+            <b className="inline-role-label">
+              <RoleIcon role={game.role} size={15} /> {game.name}
+            </b>
             <small>
               {game.main} · {game.role} · 주전
             </small>
           </span>
           {game.teamMembers.map((member, index) => (
             <span key={`${member.experiment}-${index}`}>
-              <b>{member.nickname}</b>
+              <b className="inline-role-label">
+                <RoleIcon role={member.role} size={15} /> {member.nickname}
+              </b>
               <small>
                 {member.experiment} · {member.role} · 실력 {member.skill} · 폼 {member.form}
                 {member.starter ? ' · 주전' : ' · 후보'}
@@ -153,25 +164,90 @@ export function TournamentView({ game, result, onChange }: TournamentViewProps) 
         )}
       </div>
       {activeResult && (
-        <article className="result">
-          <p className="eyebrow">
-            {activeResult.kind === 'masters'
-              ? 'MASTERS PHASE'
-              : activeResult.kind === 'superMasters'
-                ? 'SUPER MASTERS'
-                : 'KEL FINAL'}
-          </p>
-          <h2>우승: {activeResult.champion}</h2>
-          <p>
-            내 최고 순위 <b>{activeResult.playerPlace}위</b> · 획득 서킷 포인트{' '}
-            <b>{activeResult.circuitPoints}</b>
-          </p>
+        <article className="result broadcast-result">
+          <div className="broadcast-head">
+            <div>
+              <p className="eyebrow">
+                {activeResult.kind === 'masters'
+                  ? 'MASTERS PHASE · BROADCAST RECAP'
+                  : activeResult.kind === 'superMasters'
+                    ? 'SUPER MASTERS · BROADCAST RECAP'
+                    : 'KEL FINAL · BROADCAST RECAP'}
+              </p>
+              <h2>우승: {activeResult.champion}</h2>
+            </div>
+            <div className="broadcast-kpis">
+              <span>
+                <small>내 최고 순위</small>
+                <b className={activeResult.playerPlace === 1 ? 'up' : ''}>{activeResult.playerPlace}위</b>
+              </span>
+              <span>
+                <small>서킷 포인트</small>
+                <b>+{activeResult.circuitPoints} CP</b>
+              </span>
+              <span>
+                <small>총 라운드</small>
+                <b>{activeResult.rounds.length}R</b>
+              </span>
+            </div>
+          </div>
           <p>{activeResult.note}</p>
-          <p>
-            마지막 라운드 전력 보정 · 메타 {activeResult.modifiers.meta.toFixed(1)} · 실험체 숙련도{' '}
-            {activeResult.modifiers.mastery.toFixed(1)} · 로스터 {activeResult.modifiers.roster.toFixed(1)}
-          </p>
+          <div className="modifier-chips" aria-label="마지막 라운드 전력 보정">
+            <span>
+              메타{' '}
+              {activeResult.modifiers.meta >= 0
+                ? `+${activeResult.modifiers.meta.toFixed(1)}`
+                : activeResult.modifiers.meta.toFixed(1)}
+            </span>
+            <span>숙련도 +{activeResult.modifiers.mastery.toFixed(1)}</span>
+            <span>로스터 +{activeResult.modifiers.roster.toFixed(1)}</span>
+          </div>
           <small>전력에 더해진 보정값입니다. 최종 순위는 경기 난수와 상대 전력에도 영향을 받습니다.</small>
+          {activeResult.rounds.length > 0 && (
+            <div className="round-replay-bar" aria-label="라운드별 리플레이 탐색">
+              <div className="round-chip-strip">
+                {activeResult.rounds.map((round) => {
+                  const isSelected = focusedRound?.round === round.round;
+                  return (
+                    <button
+                      key={round.round}
+                      type="button"
+                      className={`round-chip${isSelected ? ' active' : ''}${round.place === 1 ? ' win' : round.place <= 3 ? ' top3' : ''}`}
+                      onClick={() => {
+                        playSound('click');
+                        setSelectedRound(round.round);
+                      }}
+                    >
+                      <span>{round.round}R</span>
+                      <b>#{round.place}</b>
+                    </button>
+                  );
+                })}
+              </div>
+              {focusedRound && (
+                <div className="round-spotlight">
+                  <div>
+                    <small>ROUND {focusedRound.round} SPOTLIGHT</small>
+                    <b>
+                      {focusedRound.pick} · {focusedRound.place}위
+                      {focusedRound.checkpoint && (
+                        <em className={focusedRound.eligible ? 'cp-on' : 'cp-off'}>
+                          {focusedRound.eligible ? '체크포인트 보유' : '체크포인트 미보유'}
+                        </em>
+                      )}
+                    </b>
+                  </div>
+                  <span>
+                    {focusedRound.designatedBan
+                      ? `${focusedRound.banRule}: ${focusedRound.designatedBan}`
+                      : focusedRound.banned.length
+                        ? `로비 밴: ${focusedRound.banned.join(' · ')}`
+                        : '적용된 밴 없음'}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
           {(() => {
             const highlights = buildTournamentHighlights(activeResult);
             if (!highlights.length) return null;

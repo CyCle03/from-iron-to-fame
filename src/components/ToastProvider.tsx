@@ -1,13 +1,23 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
 export type ToastKind = 'success' | 'error' | 'info';
-type Toast = { id: number; kind: ToastKind; message: string };
-type ToastContextValue = { notify: (message: string, kind?: ToastKind) => void };
+export type ToastEntry = { id: number; kind: ToastKind; message: string; time: string };
+type ToastContextValue = {
+  notify: (message: string, kind?: ToastKind) => void;
+  history: ToastEntry[];
+  clearHistory: () => void;
+};
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
+function formatClock(): string {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState<Toast | null>(null);
+  const [toast, setToast] = useState<ToastEntry | null>(null);
+  const [history, setHistory] = useState<ToastEntry[]>([]);
   const timer = useRef<number | null>(null);
 
   const dismiss = useCallback(() => {
@@ -18,9 +28,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const notify = useCallback((message: string, kind: ToastKind = 'success') => {
     if (timer.current) window.clearTimeout(timer.current);
-    setToast({ id: Date.now(), kind, message });
-    timer.current = window.setTimeout(() => setToast(null), 3500);
+    const entry: ToastEntry = {
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      kind,
+      message,
+      time: formatClock(),
+    };
+    setToast(entry);
+    setHistory((prev) => [entry, ...prev].slice(0, 12));
+    timer.current = window.setTimeout(() => setToast(null), 3200);
   }, []);
+
+  const clearHistory = useCallback(() => setHistory([]), []);
 
   useEffect(
     () => () => {
@@ -30,7 +49,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <ToastContext.Provider value={{ notify }}>
+    <ToastContext.Provider value={{ notify, history, clearHistory }}>
       {children}
       <div className="toast-viewport" aria-live="polite" aria-atomic="true">
         {toast && (

@@ -26,7 +26,17 @@ export function AchievementSequence({ events, onClose }: Props) {
             ×
           </button>
         </header>
-        <div className="recap-page" aria-live="polite">
+        <div className="recap-page achievement-hero" aria-live="polite">
+          <div
+            className={
+              event.title.includes('우승') || event.category === '커리어 이정표'
+                ? 'achievement-crest celebrate'
+                : 'achievement-crest'
+            }
+            aria-hidden="true"
+          >
+            {event.title.includes('우승') ? '🏆' : event.category === '커리어 이정표' ? '★' : '✦'}
+          </div>
           <p>
             {event.title.includes('우승')
               ? '🏆 우승 기록'

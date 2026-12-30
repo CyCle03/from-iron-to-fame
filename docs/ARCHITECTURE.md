@@ -92,8 +92,10 @@ flowchart TB
 - `src/engine/tournament.ts`: 마스터즈·KEL 결과 시뮬레이션을 담당한다.
 - `src/engine/save.ts`: 저장 데이터 검증·마이그레이션·기본값 보완을 담당한다.
 - `src/components/*`: 정책을 계산하지 않고 상태와 유스케이스 결과를 표현한다.
-- `src/adapters/assetRegistry.ts`: 실험체 포트레이트·티어 아이콘 URL 매핑 레지스트리(미등록 시 역할군 포인트 컬러 모노그램 폴백).
+- `src/adapters/assetRegistry.ts`: 실험체 포트레이트·티어 아이콘 URL 매핑 레지스트리(미등록 시 역할군 포인트 컬러 모노그램·기하학 티어 엠블럼 SVG 폴백).
+- `src/adapters/soundEngine.ts`: 외부 오디오 에셋 의존성 없는 순수 Web Audio API 효과음 신스 엔진과 음소거 설정 저장(샌드박스 iframe 안전 폴백).
 - `src/adapters/leaderboard.ts`: 로컬 명예의 전당 랭킹 저장 및 향후 계정 로그인 기반 원격 리더보드 계약(`LeaderboardAdapter`).
+- `src/engine/esportsNews.ts`: 현재 커리어·패치 메타·이적 시장·대회 기록으로 루미아 e스포츠 속보 와이어를 생성하는 순수 선택자.
 - `src/engine/squadSynergy.ts`: 3인 스쿼드 메타·조합·2인 시너지·시그니처·역할 밸런스 평가 순수 선택자.
 - `src/engine/tournamentHighlights.ts`: 대회 라운드 결과에서 오프닝·체크포인트·파이널 하이라이트 타임라인을 추출하는 순수 함수.
 - `src/engine/playerInsights.ts`: 능력치 `S~D` 등급, 리그 기준선, 시즌 패치 노트 적합도, 상단 응답 필요 알림 큐를 계산하는 순수 선택자.
