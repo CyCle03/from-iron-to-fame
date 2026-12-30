@@ -29,3 +29,4 @@ npm run dev
 - [장기 커리어 밸런스 관측](docs/BALANCE_REPORT.md)
 - [공식 자료 출처와 적용 원칙](docs/DATA_SOURCES.md)
 - [벤치에서 발롱까지 UI/UX 레퍼런스](docs/BENCH_TO_BALLON_UX_REFERENCE.md)
+- [루미아 월드 제출 패키지 및 체크리스트](docs/LUMIA_WORLDS_SUBMISSION.md)

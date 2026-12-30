@@ -1,7 +1,10 @@
-import { useRef, useState } from 'react';
-import { rankLabel, type Game } from '../engine/game';
+import { useEffect, useRef, useState } from 'react';
+import { rankLabel, type Game, type StatKey } from '../engine/game';
+import { rankFor } from '../engine/rank';
 import { buildSeasonRecapView } from '../engine/seasonRecap';
+import { STAT_LABELS } from '../constants/ui';
 import { useModalDialog } from '../hooks/useModalDialog';
+import { TierEmblem } from './GameBadges';
 
 type Props = { game: Game; open: boolean; onClose: () => void };
 
@@ -31,6 +34,20 @@ export function SeasonRecapSummary({ game, open, onClose }: Props) {
   const { ref: dialogRef } = useModalDialog<HTMLDivElement>(isOpen, close, {
     initialFocusRef: closeButton,
   });
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowRight') {
+        setStep((prev) => (prev < 2 ? prev + 1 : prev));
+      } else if (event.key === 'ArrowLeft') {
+        setStep((prev) => (prev > 0 ? prev - 1 : prev));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
+
   if (!isOpen || !summary) return null;
 
   const view = buildSeasonRecapView(game)!;
@@ -62,6 +79,9 @@ export function SeasonRecapSummary({ game, open, onClose }: Props) {
 
         {step === 0 && (
           <div className="recap-page recap-hero-page">
+            <div className="recap-emblem-wrap">
+              <TierEmblem rank={rankFor(summary.rpAfter)} size={54} />
+            </div>
             <p>{game.name}의 한 시즌이 끝났습니다</p>
             <h3>
               <strong>{rankLabel(summary.rpAfter)}</strong>
@@ -132,6 +152,26 @@ export function SeasonRecapSummary({ game, open, onClose }: Props) {
                 {summary.conditionNote} · 자동 회복 {summary.autoRecoveryWeeks}회
               </span>
             </div>
+            {(summary.masteryDelta || (summary.statDeltas && Object.keys(summary.statDeltas).length > 0)) && (
+              <div className="recap-growth-strip" aria-label="이번 시즌 성장 변화">
+                <small>이번 시즌 성장</small>
+                <div className="recap-growth-chips">
+                  {summary.masteryDelta ? (
+                    <em className={summary.masteryDelta > 0 ? 'up' : 'down'}>
+                      {game.main} 숙련도{' '}
+                      {summary.masteryDelta > 0 ? `+${summary.masteryDelta}` : summary.masteryDelta}
+                    </em>
+                  ) : null}
+                  {Object.entries(summary.statDeltas ?? {}).map(([key, diff]) =>
+                    diff ? (
+                      <em key={key} className={diff > 0 ? 'up' : 'down'}>
+                        {STAT_LABELS[key as StatKey]} {diff > 0 ? `+${diff}` : diff}
+                      </em>
+                    ) : null,
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         )}
 

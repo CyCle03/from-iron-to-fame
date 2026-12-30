@@ -1,6 +1,7 @@
 import type { Game } from '../engine/game';
 import { evaluateSquadSynergy } from '../engine/squadSynergy';
 import { getExperimentAsset } from '../adapters/assetRegistry';
+import { RoleIcon } from './GameBadges';
 
 type SquadSynergyHudProps = {
   game: Game;
@@ -37,6 +38,9 @@ export function SquadSynergyHud({ game }: SquadSynergyHudProps) {
                 ) : (
                   <span style={{ color: asset.accentColor }}>{asset.monogram}</span>
                 )}
+                <i className="avatar-role-badge">
+                  <RoleIcon role={member.role} size={12} />
+                </i>
               </div>
               <div className="synergy-member-info">
                 <b>

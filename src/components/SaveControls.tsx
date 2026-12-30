@@ -128,7 +128,7 @@ export function SaveControls({ game, onImport, onReset, onRetire }: SaveControls
                   onChange={(event) => void inspectFile(event.target.files?.[0])}
                 />
               </div>
-              {importSummary && (
+              {importSummary && preview && (
                 <div className="import-preview">
                   <p className="eyebrow">IMPORT PREVIEW</p>
                   <h3>{importSummary.name}</h3>
@@ -138,6 +138,26 @@ export function SaveControls({ game, onImport, onReset, onRetire }: SaveControls
                   <small>
                     {importSummary.teamName ?? '무소속'} · 저장 버전 {importSummary.version}
                   </small>
+                  <div className="import-diff" aria-label="현재 커리어와 비교">
+                    <span>
+                      <small>시즌</small>
+                      <b>
+                        S{game.season} → S{preview.season}
+                      </b>
+                    </span>
+                    <span>
+                      <small>RP</small>
+                      <b>
+                        {game.rp.toLocaleString()} → {preview.rp.toLocaleString()}
+                      </b>
+                    </span>
+                    <span>
+                      <small>트로피</small>
+                      <b>
+                        {game.trophies} → {preview.trophies}개
+                      </b>
+                    </span>
+                  </div>
                   <div>
                     <button onClick={() => setPreview(null)}>취소</button>
                     <button className="primary" onClick={applyImport}>

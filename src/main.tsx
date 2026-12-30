@@ -1,9 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { rankEntryFee, rankLabel, nextRankStep, type Action, seasonInfo, retireCareer } from './engine/game';
+import { rankFor } from './engine/rank';
 import { nextCareerGoal } from './engine/careerRules';
 import { collectActionNeeded, leagueBenchmarkStat, statGrade } from './engine/playerInsights';
+import { generateEsportsNews } from './engine/esportsNews';
 import { advanceCareerSeason, type SeasonAdvanceResult } from './application/advanceCareerSeason';
+import { playSound } from './adapters/soundEngine';
+import { getRankAsset } from './adapters/assetRegistry';
 import { CareerArchivePanel, ExperimentPoolPanel, RetiredCareer } from './components/CareerPanels';
 import { HallOfFamePanel } from './components/HallOfFamePanel';
 import { CreateCareer } from './components/CreateCareer';
@@ -18,13 +22,15 @@ import { SeasonRecapSummary } from './components/SeasonRecapSummary';
 import { SeasonTurningPoint } from './components/SeasonTurningPoint';
 import { TeamHub } from './components/TeamHub';
 import { ToastProvider, useToast } from './components/ToastProvider';
-import { STAT_LABELS, type AppView } from './constants/ui';
+import { TierEmblem } from './components/GameBadges';
+import { NAVIGATION_TABS, STAT_LABELS, type AppView } from './constants/ui';
 import { useCareerGame } from './hooks/useCareerGame';
 import { useElcherlabAuth } from './hooks/useElcherlabAuth';
 import { careerAchievements, type CareerAchievement } from './application/careerAchievements';
 import { AchievementSequence } from './components/AchievementSequence';
 import { SquadSynergyHud } from './components/SquadSynergyHud';
 import { LeaderboardPanel } from './components/LeaderboardPanel';
+import { MilestoneShelf } from './components/MilestoneShelf';
 import './style.css';
 function App() {
   const auth = useElcherlabAuth();
@@ -56,7 +62,26 @@ function App() {
   const [showSeasonRecap, setShowSeasonRecap] = useState(false);
   const [achievements, setAchievements] = useState<CareerAchievement[]>([]);
   const [detailsOpen, setDetailsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!game || game.retired) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (showSeasonRecap || achievements.length > 0) return;
+      const target = event.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      const index = Number(event.key) - 1;
+      if (index >= 0 && index < NAVIGATION_TABS.length) {
+        playSound('click');
+        setTab(NAVIGATION_TABS[index]);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [game, showSeasonRecap, achievements.length]);
+
   const navigateToSection = (targetTab: AppView, sectionId?: string) => {
+    playSound('click');
     setTab(targetTab);
     if (!sectionId) return;
     requestAnimationFrame(() => {
@@ -64,7 +89,15 @@ function App() {
     });
   };
   const applyGameChange = (next: NonNullable<typeof game>) => {
-    if (game) setAchievements(careerAchievements(game, next));
+    if (game) {
+      const gained = careerAchievements(game, next);
+      setAchievements(gained);
+      if (gained.some((item) => item.category === '커리어 이정표')) playSound('hallOfFame');
+      else if (gained.some((item) => item.title.includes('우승'))) playSound('trophy');
+      else if (next.credits < game.credits) playSound('purchase');
+      else if (next.teamName !== game.teamName || next.contract !== game.contract) playSound('contract');
+      else playSound('click');
+    }
     setGame(next);
     if (next.notices[0]) notify(next.notices[0]);
   };
@@ -90,7 +123,12 @@ function App() {
   if (!game) return <CreateCareer onCreate={setGame} auth={authProps} />;
   const playWeek = (action: Action) => {
     const advanced = advanceCareerSeason(game, action);
-    setAchievements(careerAchievements(game, advanced.game));
+    const gained = careerAchievements(game, advanced.game);
+    setAchievements(gained);
+    if (gained.some((item) => item.title.includes('우승'))) playSound('trophy');
+    else if (rankFor(advanced.game.rp) !== rankFor(game.rp) && advanced.game.rp > game.rp)
+      playSound('rankUp');
+    else playSound('seasonComplete');
     setResult(advanced.tournamentResult);
     setReport(advanced.report);
     notify(advanced.report);
@@ -122,8 +160,11 @@ function App() {
     );
   };
   const rankStep = nextRankStep(game.rp);
+  const currentRank = rankFor(game.rp);
+  const rankAccent = getRankAsset(currentRank).accentColor;
   const nextGoal = nextCareerGoal(game);
   const actionsNeeded = collectActionNeeded(game);
+  const newsItems = generateEsportsNews(game);
   return (
     <main className={tab === '대시보드' ? 'app' : 'app is-subtab'}>
       <header>
@@ -131,8 +172,11 @@ function App() {
           <p className="eyebrow">
             {seasonInfo(game.season).year} · 시즌 {seasonInfo(game.season).number} · S{game.season}
           </p>
-          <h1>
-            {game.name} <em>{rankLabel(game.rp)}</em>
+          <h1 className="player-title-row">
+            <TierEmblem rank={currentRank} size={36} />
+            <span>
+              {game.name} <em style={{ color: rankAccent }}>{rankLabel(game.rp)}</em>
+            </span>
           </h1>
         </div>
         <small
@@ -274,6 +318,21 @@ function App() {
           />
           <SeasonTurningPoint game={game} onChange={applyGameChange} />
           <SeasonReport game={game} />
+          <section className="panel esports-wire" aria-labelledby="esports-wire-title">
+            <div className="esports-wire-head">
+              <p className="eyebrow">LUMIA ESPORTS WIRE</p>
+              <h2 id="esports-wire-title">루미아 e스포츠 속보</h2>
+            </div>
+            <div className="wire-grid">
+              {newsItems.map((item) => (
+                <article key={item.id} className={`wire-card tone-${item.tone}`}>
+                  <span className="wire-tag">{item.tag}</span>
+                  <h3>{item.headline}</h3>
+                  <p>{item.detail}</p>
+                </article>
+              ))}
+            </div>
+          </section>
           <SquadSynergyHud game={game} />
           <RankSnapshot matches={game.matches} title="최근 20경기" compact />
           <details
@@ -335,6 +394,7 @@ function App() {
       {tab === '기록·명전' && (
         <>
           <RankRecords game={game} />
+          <MilestoneShelf game={game} />
           <HallOfFamePanel game={game} onChange={applyGameChange} />
           <CareerArchivePanel game={game} onChange={applyGameChange} />
           <LeaderboardPanel game={game} session={auth.session} />

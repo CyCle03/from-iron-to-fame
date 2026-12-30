@@ -1,11 +1,13 @@
 import { seasonInfo, type Game } from '../engine/game';
 import { seasonQualificationRp } from '../engine/careerRules';
+import { evaluateMastersRival } from '../engine/rivalTracker';
 type SeasonCenterProps = { game: Game };
 
 const KEL_STAGES = ['오프닝 위크', '서킷 1', '서킷 2', '미드시즌 컵', '서킷 3', '서킷 4', '내셔널 챔피언십'];
 
 export function SeasonCenter({ game }: SeasonCenterProps) {
   const qualificationRp = seasonQualificationRp(game);
+  const rival = evaluateMastersRival(game);
   return (
     <section className="season-center panel">
       <h2>
@@ -40,6 +42,23 @@ export function SeasonCenter({ game }: SeasonCenterProps) {
         <span className={game.mastersSeason.lcqWinner ? 'done' : ''}>LCQ</span>
         <span className={game.mastersSeason.champion ? 'done' : ''}>시즌 파이널</span>
       </div>
+      {game.mastersPhase > 0 && rival && (
+        <aside className={`rival-banner status-${rival.status}`} aria-label="시즌 라이벌 매치업">
+          <div>
+            <p className="eyebrow">SEASON RIVAL MATCHUP</p>
+            <strong>{rival.headline}</strong>
+            <small>
+              내 팀 {rival.playerRank}위 ({rival.playerPoints} CP) vs {rival.rivalName} {rival.rivalRank}위 (
+              {rival.rivalPoints} CP)
+            </small>
+          </div>
+          <span className={rival.cutlineGap >= 0 ? 'cutline-pill safe' : 'cutline-pill chase'}>
+            {rival.playerRank <= 7
+              ? `파이널 직행권 (+${Math.max(0, rival.cutlineGap)} CP)`
+              : `7위 직행 컷까지 ${Math.abs(rival.cutlineGap)} CP`}
+          </span>
+        </aside>
+      )}
       {game.mastersPhase > 0 && (
         <div className="standings">
           <h3>마스터즈 누적 순위</h3>
@@ -47,11 +66,20 @@ export function SeasonCenter({ game }: SeasonCenterProps) {
             .sort((a, b) => b.points - a.points || b.wins - a.wins || a.name.localeCompare(b.name, 'ko'))
             .slice(0, 10)
             .map((team, index) => (
-              <div key={team.id}>
+              <div
+                key={team.id}
+                className={
+                  team.id === 'player'
+                    ? 'standing-row is-player'
+                    : rival && team.id === rival.rivalId
+                      ? 'standing-row is-rival'
+                      : 'standing-row'
+                }
+              >
                 <b>{index + 1}</b>
                 <span>
                   {team.name}
-                  {team.id === 'player' ? ' · 내 팀' : ''}
+                  {team.id === 'player' ? ' · 내 팀' : rival && team.id === rival.rivalId ? ' · 라이벌' : ''}
                 </span>
                 <strong>{team.points} CP</strong>
                 <small>{team.qualification ?? ''}</small>
