@@ -286,6 +286,8 @@ export type SeasonSummary = {
   wins: number;
   top3: number;
   totalRp: number;
+  statDeltas?: Partial<Record<StatKey, number>>;
+  masteryDelta?: number;
 };
 export type SeasonTurningPoint = 'pool' | 'team' | 'analysis';
 export type TeamMember = {
@@ -1019,7 +1021,15 @@ function createScoutOffers(g: Game): ScoutOffer[] {
   return offers.filter((offer) => offer.team !== g.teamName);
 }
 export function runSeason(g: Game, a: Action, random: RandomSource = Math.random): Game {
-  const before = { season: g.season, rp: g.rp, rank: g.rank, fame: g.fame, matches: g.matches.length };
+  const before = {
+    season: g.season,
+    rp: g.rp,
+    rank: g.rank,
+    fame: g.fame,
+    matches: g.matches.length,
+    stats: { ...g.stats },
+    mastery: g.mastery[g.main] ?? 0,
+  };
   const n = simulateSeason(g, a, random);
   n.lastSeasonPlan = a;
   n.turningPointAvailable = true;
@@ -1028,6 +1038,12 @@ export function runSeason(g: Game, a: Action, random: RandomSource = Math.random
   const autoRecoveryWeeks = n.history.filter(
     (entry) => entry.startsWith('S' + before.season + ' ') && entry.includes('자동 회복 배분'),
   ).length;
+  const statDeltas: Partial<Record<StatKey, number>> = {};
+  for (const key of Object.keys(before.stats) as StatKey[]) {
+    const diff = n.stats[key] - before.stats[key];
+    if (diff !== 0) statDeltas[key] = diff;
+  }
+  const masteryDelta = (n.mastery[n.main] ?? 0) - before.mastery;
   const seasonCondition =
     recent.length >= 40 ? '집중 운영' : autoRecoveryWeeks >= 3 ? '회복 운영' : '균형 운영';
   const conditionNote =
@@ -1055,6 +1071,8 @@ export function runSeason(g: Game, a: Action, random: RandomSource = Math.random
     wins: matchSummary.wins,
     top3: matchSummary.top3,
     totalRp: matchSummary.totalRp,
+    statDeltas,
+    masteryDelta,
   };
   // 피로는 시즌 안에서만 경기력에 반영한다. 다음 시즌에는 자동 정비되어 반복적인 휴식 관리가 필요 없다.
   n.fatigue = 12;

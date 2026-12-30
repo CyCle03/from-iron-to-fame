@@ -42,25 +42,25 @@ export function SeasonCenter({ game }: SeasonCenterProps) {
         <span className={game.mastersSeason.lcqWinner ? 'done' : ''}>LCQ</span>
         <span className={game.mastersSeason.champion ? 'done' : ''}>시즌 파이널</span>
       </div>
+      {game.mastersPhase > 0 && rival && (
+        <aside className={`rival-banner status-${rival.status}`} aria-label="시즌 라이벌 매치업">
+          <div>
+            <p className="eyebrow">SEASON RIVAL MATCHUP</p>
+            <strong>{rival.headline}</strong>
+            <small>
+              내 팀 {rival.playerRank}위 ({rival.playerPoints} CP) vs {rival.rivalName} {rival.rivalRank}위 (
+              {rival.rivalPoints} CP)
+            </small>
+          </div>
+          <span className={rival.cutlineGap >= 0 ? 'cutline-pill safe' : 'cutline-pill chase'}>
+            {rival.playerRank <= 7
+              ? `파이널 직행권 (+${Math.max(0, rival.cutlineGap)} CP)`
+              : `7위 직행 컷까지 ${Math.abs(rival.cutlineGap)} CP`}
+          </span>
+        </aside>
+      )}
       {game.mastersPhase > 0 && (
         <div className="standings">
-          {rival && (
-            <div className={`rival-banner status-${rival.status}`}>
-              <div>
-                <p className="eyebrow">SEASON RIVAL MATCHUP</p>
-                <strong>{rival.headline}</strong>
-                <small>
-                  내 팀 {rival.playerRank}위 ({rival.playerPoints} CP) vs {rival.rivalName} {rival.rivalRank}
-                  위 ({rival.rivalPoints} CP)
-                </small>
-              </div>
-              <span className={rival.cutlineGap >= 0 ? 'cutline-pill safe' : 'cutline-pill chase'}>
-                {rival.playerRank <= 7
-                  ? `파이널 직행권 (+${Math.max(0, rival.cutlineGap)} CP)`
-                  : `7위 직행 컷까지 ${Math.abs(rival.cutlineGap)} CP`}
-              </span>
-            </div>
-          )}
           <h3>마스터즈 누적 순위</h3>
           {[...game.mastersSeason.standings]
             .sort((a, b) => b.points - a.points || b.wins - a.wins || a.name.localeCompare(b.name, 'ko'))
