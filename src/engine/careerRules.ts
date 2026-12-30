@@ -147,6 +147,8 @@ export type CareerGoal = {
   title: string;
   detail: string;
   progress: CareerGoalProgress[];
+  actionTab?: '시즌·대회' | '팀·로스터' | '기록·명전';
+  actionLabel?: string;
 };
 
 const toProgress = (label: string, current: number, target: number, unit = ''): CareerGoalProgress => ({
@@ -162,6 +164,7 @@ export function nextCareerGoal(game: Game): CareerGoal {
   if (!game.teamName) {
     const rp = Math.max(0, CAREER_REQUIREMENTS.teamFormationRp - qualificationRp);
     const fame = Math.max(0, CAREER_REQUIREMENTS.amateurTeamFame - game.fame);
+    const readyForTeam = rp === 0 && fame === 0;
     return {
       title: '아마추어 팀 합류',
       detail:
@@ -170,6 +173,42 @@ export function nextCareerGoal(game: Game): CareerGoal {
       progress: [
         toProgress('시즌 대회 기준 RP', qualificationRp, CAREER_REQUIREMENTS.teamFormationRp, ' RP'),
         toProgress('인지도', game.fame, CAREER_REQUIREMENTS.amateurTeamFame),
+      ],
+      ...(readyForTeam ? { actionTab: '팀·로스터' as const, actionLabel: '팀·로스터에서 제안 보기' } : {}),
+    };
+  }
+  if (game.careerLeague === '마스터즈') {
+    if (canJoinKel(game) || canPromoteTeamToKel(game)) {
+      return {
+        title: 'KEL 진출',
+        detail: '시즌·대회 화면에서 KEL 합류 또는 승격을 진행하세요',
+        progress: [
+          toProgress('인지도', game.fame, CAREER_REQUIREMENTS.kelFame),
+          toProgress('마스터즈 CP', game.mastersPoints, CAREER_REQUIREMENTS.kelMastersPoints, ' CP'),
+        ],
+        actionTab: '시즌·대회',
+        actionLabel: '시즌·대회에서 KEL 진행',
+      };
+    }
+    const fameGap = Math.max(0, CAREER_REQUIREMENTS.kelFame - game.fame);
+    const cpGap = Math.max(0, CAREER_REQUIREMENTS.kelMastersPoints - game.mastersPoints);
+    const recentPlace = recentTopTierFinalPlace(game);
+    const needsPodium =
+      CAREER_REQUIREMENTS.kelRecentFinalPlace !== null &&
+      (recentPlace === null || recentPlace > CAREER_REQUIREMENTS.kelRecentFinalPlace);
+    return {
+      title: 'KEL 진출 도전',
+      detail:
+        [
+          fameGap ? `인지도 ${fameGap}` : '',
+          cpGap ? `마스터즈 CP ${cpGap}` : '',
+          needsPodium ? `최근 시즌 결승 TOP${CAREER_REQUIREMENTS.kelRecentFinalPlace}` : '',
+        ]
+          .filter(Boolean)
+          .join(' · ') + ' 필요',
+      progress: [
+        toProgress('인지도', game.fame, CAREER_REQUIREMENTS.kelFame),
+        toProgress('마스터즈 CP', game.mastersPoints, CAREER_REQUIREMENTS.kelMastersPoints, ' CP'),
       ],
     };
   }

@@ -472,6 +472,8 @@ describe('equipment and training camps', () => {
     const mastersOffers = after.scoutOffers.filter((offer) => offer.league === '마스터즈');
     expect(amateurOffers.length).toBeGreaterThanOrEqual(2);
     expect(mastersOffers.length).toBeGreaterThanOrEqual(2);
+    expect(mastersOffers[0].salary).toBeGreaterThanOrEqual(1300);
+    expect(after.credits - ready.credits).toBeLessThan(4000);
   });
 });
 

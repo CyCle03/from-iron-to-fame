@@ -130,6 +130,28 @@ describe('career rules', () => {
     expect(
       nextCareerGoal(career({ teamName: '테스트 팀', careerLeague: '아마추어', rp: 8300, fame: 70 })).detail,
     ).toContain('데미갓까지 100 RP');
+    expect(nextCareerGoal(career({ rp: 7600, fame: 10 }))).toMatchObject({
+      title: '아마추어 팀 합류',
+      actionTab: '팀·로스터',
+    });
+    expect(
+      nextCareerGoal(career({ teamName: '마스터즈 팀', careerLeague: '마스터즈', rp: 9500, fame: 40 })),
+    ).toMatchObject({
+      title: 'KEL 진출 도전',
+    });
+    expect(
+      nextCareerGoal(
+        withRecentFinal(1, {
+          teamName: '마스터즈 팀',
+          careerLeague: '마스터즈',
+          fame: 70,
+          mastersPoints: 600,
+        }),
+      ),
+    ).toMatchObject({
+      title: 'KEL 진출',
+      actionTab: '시즌·대회',
+    });
   });
 
   it('derives comparable role, path and fit labels for scout offers', () => {

@@ -102,6 +102,7 @@ export type ActionNeededItem = {
   id: string;
   label: string;
   targetTab: ActionNeededTarget;
+  targetSectionId?: string;
   urgent: boolean;
 };
 
@@ -113,6 +114,7 @@ export function collectActionNeeded(game: Game): ActionNeededItem[] {
       id: 'turning-point',
       label: '시즌 전환점 선택 대기',
       targetTab: '대시보드',
+      targetSectionId: 'season-turning-point',
       urgent: true,
     });
   }
@@ -122,6 +124,7 @@ export function collectActionNeeded(game: Game): ActionNeededItem[] {
       id: 'contract-expiring',
       label: '계약 만료 임박 · 재계약 확인',
       targetTab: '팀·로스터',
+      targetSectionId: 'contract-panel',
       urgent: true,
     });
   }
@@ -131,6 +134,7 @@ export function collectActionNeeded(game: Game): ActionNeededItem[] {
       id: 'scout-offers',
       label: `스카우트 제안 ${game.scoutOffers.length}건`,
       targetTab: '팀·로스터',
+      targetSectionId: 'contract-panel',
       urgent: false,
     });
   }
@@ -140,6 +144,7 @@ export function collectActionNeeded(game: Game): ActionNeededItem[] {
       id: 'hof-ready',
       label: '명예의 전당 심사 가능',
       targetTab: '기록·명전',
+      targetSectionId: 'hall-of-fame',
       urgent: true,
     });
   }
@@ -149,6 +154,7 @@ export function collectActionNeeded(game: Game): ActionNeededItem[] {
       id: 'hypercarry-pool-overload',
       label: '하이퍼캐리 풀 편중 · 보조 픽 조정',
       targetTab: '팀·로스터',
+      targetSectionId: 'experiment-pool',
       urgent: true,
     });
   }
@@ -159,6 +165,7 @@ export function collectActionNeeded(game: Game): ActionNeededItem[] {
       id: 'camp-available',
       label: `특별 캠프 ${remainingCamps}회 가능`,
       targetTab: '성장·상점',
+      targetSectionId: 'special-camp',
       urgent: false,
     });
   }

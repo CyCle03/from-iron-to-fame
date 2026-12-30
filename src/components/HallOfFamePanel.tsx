@@ -20,7 +20,7 @@ export function HallOfFamePanel({ game, onChange }: Props) {
         : '선정 조건 미충족';
 
   return (
-    <section className="hall-panel panel hall-categories">
+    <section id="hall-of-fame" className="hall-panel panel hall-categories">
       <div className="hall-heading">
         <p className="eyebrow">ESPORTS HALL OF FAME</p>
         <h2>세 가지 선정 기록</h2>
@@ -32,11 +32,17 @@ export function HallOfFamePanel({ game, onChange }: Props) {
           <em>연간 팬 투표 선정</em>
           <div className="hof-reqs">
             <span className={progress.stars.currentMastersLevel ? 'done' : ''}>
-              시즌 대회 기준 데미갓 이상 · 소속 팀
+              {progress.stars.currentMastersLevel ? '✓ ' : ''}시즌 대회 기준 데미갓 이상 · 소속 팀
             </span>
-            <span className={progress.stars.awareness ? 'done' : ''}>인지도 70/100</span>
-            <span className={progress.stars.mastersAppearance ? 'done' : ''}>마스터즈 출전 경력</span>
-            <span className={progress.stars.topTierPodium ? 'done' : ''}>직전 시즌 마스터즈·KEL TOP3</span>
+            <span className={progress.stars.awareness ? 'done' : ''}>
+              {progress.stars.awareness ? '✓ ' : ''}인지도 {game.fame}/70
+            </span>
+            <span className={progress.stars.mastersAppearance ? 'done' : ''}>
+              {progress.stars.mastersAppearance ? '✓ ' : ''}마스터즈 출전 경력
+            </span>
+            <span className={progress.stars.topTierPodium ? 'done' : ''}>
+              {progress.stars.topTierPodium ? '✓ ' : ''}직전 시즌 마스터즈·KEL TOP3
+            </span>
           </div>
           <button disabled={!starsComplete} onClick={() => onChange(receiveHallHonor(game, '스타즈'))}>
             {starsLabel}

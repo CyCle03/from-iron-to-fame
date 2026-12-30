@@ -29,7 +29,7 @@ export function ExperimentPoolPanel({ game, onChange }: GamePanelProps) {
   const patch = evaluatePatchNotes(game);
   const poolFlexibility = evaluatePoolFlexibility(game);
   return (
-    <section className="panel pool-panel">
+    <section id="experiment-pool" className="panel pool-panel">
       <div className="meta-banner patch-notes-card">
         <div className="patch-notes-head">
           <div>
@@ -105,7 +105,7 @@ export function ExperimentPoolPanel({ game, onChange }: GamePanelProps) {
 
 export function ContractPanel({ game, onChange }: GamePanelProps) {
   return (
-    <section className="panel contract-panel">
+    <section id="contract-panel" className="panel contract-panel">
       <p className="eyebrow">TEAM & CONTRACT</p>
       <h2>계약·이적 시장</h2>
       {game.contract ? (
@@ -274,7 +274,9 @@ export function CareerArchivePanel({ game, onChange }: GamePanelProps) {
           </button>
         </>
       ) : (
-        <button onClick={() => setConfirmRetire(true)}>현역 은퇴 및 기록 보존</button>
+        <button className="retire-trigger" onClick={() => setConfirmRetire(true)}>
+          현역 은퇴 및 기록 보존
+        </button>
       )}
     </section>
   );

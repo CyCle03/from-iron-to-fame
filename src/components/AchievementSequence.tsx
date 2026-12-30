@@ -39,9 +39,11 @@ export function AchievementSequence({ events, onClose }: Props) {
           <small>기록은 이미 저장되었습니다. 건너뛰어도 기록은 유지됩니다.</small>
         </div>
         <div className="recap-story-actions">
-          <button className="secondary" onClick={onClose}>
-            모두 건너뛰기
-          </button>
+          {events.length > 1 && (
+            <button className="secondary" onClick={onClose}>
+              모두 건너뛰기
+            </button>
+          )}
           <button onClick={() => (index + 1 < events.length ? setIndex(index + 1) : onClose())}>
             {index + 1 < events.length ? '다음 결과' : '확인'}
           </button>

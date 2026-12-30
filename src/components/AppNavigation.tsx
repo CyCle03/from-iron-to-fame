@@ -33,8 +33,12 @@ export function AppNavigation({
 }: AppNavigationProps) {
   const menuRef = useRef<HTMLDetailsElement>(null);
 
-  const navigate = (tab: AppView) => {
+  const closeMenu = () => {
     if (menuRef.current) menuRef.current.open = false;
+  };
+
+  const navigate = (tab: AppView) => {
+    closeMenu();
     onNavigate(tab);
   };
 
@@ -55,7 +59,7 @@ export function AppNavigation({
       </div>
       <details ref={menuRef} className="save-menu">
         <summary>더보기</summary>
-        <div>
+        <div onClick={closeMenu}>
           <button className={activeTab === '게임 안내' ? 'active' : ''} onClick={() => navigate('게임 안내')}>
             게임 안내
           </button>

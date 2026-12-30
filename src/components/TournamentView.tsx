@@ -32,10 +32,23 @@ export function TournamentView({ game, result, onChange }: TournamentViewProps) 
   const dailyRoster = buildDailyRoster(game);
   const activeResult = superResult ?? result;
   const competitionName = (kind: Game['competitionHistory'][number]['kind'], stage: number) => {
+    if (kind === '마스터즈') return `마스터즈 ${stage}단계`;
     if (kind === '슈퍼 마스터즈')
       return stage === 3 ? '슈퍼 마스터즈 파이널' : `슈퍼 마스터즈 페이즈 ${stage}`;
     if (kind !== '지역 컵') return kind;
     return stage === 1 ? '대통령배 KeG 지역대표선발전' : '대통령배 KeG 전국결선';
+  };
+  const competitionPlaceLabel = (record: Game['competitionHistory'][number]) => {
+    if (record.place > 0) return `${record.place}위`;
+    if (
+      record.kind === 'LCQ' &&
+      game.competitionHistory.some(
+        (other) => other.season === record.season && other.kind === '시즌 파이널' && other.place > 0,
+      )
+    ) {
+      return '직행 면제';
+    }
+    return '진출 실패';
   };
 
   return (
@@ -131,7 +144,7 @@ export function TournamentView({ game, result, onChange }: TournamentViewProps) 
               <small>S{record.season}</small>
               {competitionName(record.kind, record.stage)}
             </span>
-            <b>{record.place > 0 ? record.place + '위' : '진출 실패'}</b>
+            <b>{competitionPlaceLabel(record)}</b>
             {record.points > 0 && <small>{record.points} CP</small>}
           </article>
         ))}

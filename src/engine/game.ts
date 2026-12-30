@@ -743,13 +743,14 @@ export function act(g: Game, a: Action, random: RandomSource = Math.random): Gam
     for (let gameNo = 0; gameNo < 8; gameNo++) {
       const fee = rankEntryFee(n.rp);
       const lowTierBoost = n.rp < 600 ? 22 : n.rp < 1400 ? 16 : n.rp < 2400 ? 10 : n.rp < 3600 ? 4 : 0;
+      const highTierDifficulty = n.rp >= 10400 ? 10 : n.rp >= 9600 ? 6 : n.rp >= 8400 ? 2 : 0;
       const power =
-        lowTierBoost +
+        lowTierBoost -
+        highTierDifficulty +
         (s.physical + s.combat + s.macro + s.judgement + s.teamwork + s.focus) / 6 +
         (n.mastery[n.main] ?? 0) * 0.18 -
         n.fatigue * 0.28 +
         (random() - 0.5) * 24 +
-        equipmentBonus(n) +
         (hasExperimentTag(n.main, '하이퍼캐리') &&
         (n.teammateRoles ?? []).includes('서포터') &&
         !(n.teammateExperiments ?? []).includes('아르다')
@@ -785,7 +786,7 @@ export function act(g: Game, a: Action, random: RandomSource = Math.random): Gam
       gain('judgement', place <= 3 ? 1 : 0.35);
       gain('mental', delta >= 0 ? 0.55 : -0.25);
       if (kills >= 3) gain('physical', 0.45);
-      n.credits += Math.max(20, 55 + kills * 12 + (9 - place) * 15);
+      n.credits += Math.max(10, 12 + kills * 3 + (9 - place) * 4);
       n.matches.unshift({
         place,
         kills,
@@ -962,39 +963,39 @@ function simulateSeason(g: Game, a: Action, random: RandomSource): Game {
 }
 function createScoutOffers(g: Game): ScoutOffer[] {
   if (seasonQualificationRp(g) < COMPETITION_RP.teamFormation || g.fame < 5) return [];
-  const amateurSalary = 420 + Math.floor(g.fame / 10) * 10;
+  const amateurSalary = 600 + Math.floor(g.fame / 10) * 20;
   const offers: ScoutOffer[] = [
     {
       team: '네온 폭스',
       league: '아마추어',
-      salary: amateurSalary + 30,
+      salary: amateurSalary + 40,
       seasonsRemaining: 2,
-      signingBonus: 190,
+      signingBonus: 300,
     },
     {
       team: '루미아 스파크',
       league: '아마추어',
-      salary: amateurSalary - 20,
+      salary: amateurSalary - 30,
       seasonsRemaining: 3,
-      signingBonus: 260,
+      signingBonus: 400,
     },
   ];
   if (g.fame >= 30) {
-    const mastersSalary = 680 + Math.floor(g.fame / 8) * 10;
+    const mastersSalary = 1400 + Math.floor(g.fame / 8) * 30;
     offers.push(
       {
         team: '아스트라 나이츠',
         league: '마스터즈',
-        salary: mastersSalary + 40,
+        salary: mastersSalary + 80,
         seasonsRemaining: 2,
-        signingBonus: 360,
+        signingBonus: 650,
       },
       {
         team: '발키리 팩',
         league: '마스터즈',
-        salary: mastersSalary - 30,
+        salary: mastersSalary - 60,
         seasonsRemaining: 3,
-        signingBonus: 470,
+        signingBonus: 850,
       },
     );
   }
@@ -1003,16 +1004,16 @@ function createScoutOffers(g: Game): ScoutOffer[] {
       {
         team: 'KEL 블루 피닉스',
         league: 'KEL',
-        salary: 1080,
+        salary: 2400,
         seasonsRemaining: 3,
-        signingBonus: 650,
+        signingBonus: 1200,
       },
       {
         team: 'KEL 솔라리스',
         league: 'KEL',
-        salary: 1010,
+        salary: 2250,
         seasonsRemaining: 2,
-        signingBonus: 820,
+        signingBonus: 1500,
       },
     );
   return offers.filter((offer) => offer.team !== g.teamName);
@@ -1193,7 +1194,7 @@ export function joinAmateurTeam(g: Game, random: RandomSource = Math.random): Ga
   const n = structuredClone(g);
   n.teamName = '루미아 웨이브';
   n.careerLeague = '아마추어';
-  n.contract = { team: n.teamName, league: '아마추어', salary: 400, seasonsRemaining: 2 };
+  n.contract = { team: n.teamName, league: '아마추어', salary: 600, seasonsRemaining: 2 };
   n.teamHistory = [n.teamName, ...n.teamHistory];
   ensureBench(n, random);
   n.history.unshift('아마추어 팀 루미아 웨이브 합류 · 2시즌 계약');
@@ -1238,7 +1239,7 @@ export function joinKel(
   const n = structuredClone(g);
   n.teamName = 'KEL 시티 유나이티드';
   n.careerLeague = 'KEL';
-  n.contract = { team: n.teamName, league: 'KEL', salary: 950, seasonsRemaining: 3 };
+  n.contract = { team: n.teamName, league: 'KEL', salary: 2300, seasonsRemaining: 3 };
   n.teamHistory = [n.teamName, ...n.teamHistory.filter((team) => team !== n.teamName)];
   completeKelRoster(n, random);
   n.history.unshift('KEL 시티 유나이티드 4인 로스터 등록 · 3시즌 계약');
@@ -1255,7 +1256,7 @@ export function promoteTeamToKel(
   const n = structuredClone(g);
   n.careerLeague = 'KEL';
   n.teamName = '루미아 웨이브 KEL';
-  n.contract = { team: n.teamName, league: 'KEL', salary: 900, seasonsRemaining: 3 };
+  n.contract = { team: n.teamName, league: 'KEL', salary: 2200, seasonsRemaining: 3 };
   n.teamHistory = [n.teamName, ...n.teamHistory.filter((team) => team !== n.teamName)];
   completeKelRoster(n, random);
   n.history.unshift('루미아 웨이브 전원 KEL 신규 팀 승격 · 3시즌 계약');

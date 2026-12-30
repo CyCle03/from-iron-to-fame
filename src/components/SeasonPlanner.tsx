@@ -11,6 +11,7 @@ type SeasonPlannerProps = {
 };
 
 export function SeasonPlanner({ game, step, selected, onStepChange, onSelect, onRun }: SeasonPlannerProps) {
+  const isFirstSeason = !game.lastSeasonSummary;
   const plan = SEASON_ACTIONS.find((option) => option.id === selected) ?? SEASON_ACTIONS[0];
   const officialSchedule =
     game.careerLeague === 'KEL'
@@ -26,10 +27,12 @@ export function SeasonPlanner({ game, step, selected, onStepChange, onSelect, on
       </p>
       {step === 0 && (
         <>
-          <h2 id="season-plan-title">이번 시즌, 지난 운영을 이어갈까요?</h2>
+          <h2 id="season-plan-title">
+            {isFirstSeason ? '첫 시즌, 어떻게 시작할까요?' : '이번 시즌, 지난 운영을 이어갈까요?'}
+          </h2>
           <div className="carryover-plan">
             <span>
-              <small>유지할 계획</small>
+              <small>{isFirstSeason ? '추천 계획' : '유지할 계획'}</small>
               <b>{plan.title}</b>
             </span>
             <span>
@@ -41,11 +44,15 @@ export function SeasonPlanner({ game, step, selected, onStepChange, onSelect, on
               <b>{plan.focus}</b>
             </span>
           </div>
-          <p>변경하지 않으면 지난 시즌과 같은 계획으로 12주를 바로 진행합니다.</p>
+          <p>
+            {isFirstSeason
+              ? '기본 랭크 게임 계획으로 12주를 바로 시작하거나, 원하는 운영 방향을 고를 수 있습니다.'
+              : '변경하지 않으면 지난 시즌과 같은 계획으로 12주를 바로 진행합니다.'}
+          </p>
           <div className="wizard-actions">
             <button onClick={() => onStepChange(1)}>계획 변경</button>
             <button className="primary" onClick={() => onRun(plan.id)}>
-              지난 계획으로 시즌 진행
+              {isFirstSeason ? '이 계획으로 첫 시즌 시작' : '지난 계획으로 시즌 진행'}
             </button>
           </div>
         </>
@@ -90,7 +97,9 @@ export function SeasonPlanner({ game, step, selected, onStepChange, onSelect, on
             </span>
           </div>
           <div className="wizard-actions">
-            <button onClick={() => onStepChange(0)}>유지로 돌아가기</button>
+            <button onClick={() => onStepChange(0)}>
+              {isFirstSeason ? '기본 계획으로' : '유지로 돌아가기'}
+            </button>
             <button className="primary" onClick={() => onRun(plan.id)}>
               이 계획으로 시즌 진행
             </button>

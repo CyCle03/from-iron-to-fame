@@ -46,7 +46,7 @@ export function EquipmentShop({ game, onChange }: GameViewProps) {
         </div>
       </section>
 
-      <section className="shop panel">
+      <section id="special-camp" className="shop panel">
         <p className="eyebrow">SEASON TRAINING CAMP</p>
         <h2>프리시즌 특별 캠프</h2>
         <p>

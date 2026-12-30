@@ -6,9 +6,9 @@ export function renewContract(game: Game): Game {
   const next = structuredClone(game);
   const contract = next.contract!;
   contract.seasonsRemaining = 2;
-  contract.salary += 100;
-  next.credits += 200;
+  contract.salary += 200;
+  next.credits += 400;
   next.history.unshift(`재계약 · ${contract.team} · 2시즌 · 급여 ${contract.salary} C`);
-  next.notices = ['재계약 완료 · 계약금 200 C'];
+  next.notices = ['재계약 완료 · 계약금 400 C'];
   return next;
 }

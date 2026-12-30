@@ -44,7 +44,7 @@ export function SeasonTurningPoint({ game, onChange }: Props) {
   if (!game.turningPointAvailable) return null;
   const choices = buildChoices(game);
   return (
-    <section className="turning-point panel" aria-labelledby="turning-point-title">
+    <section id="season-turning-point" className="turning-point panel" aria-labelledby="turning-point-title">
       <div>
         <p className="eyebrow">SEASON TURNING POINT</p>
         <h2 id="turning-point-title">다음 시즌 전, 무엇을 우선할까요?</h2>

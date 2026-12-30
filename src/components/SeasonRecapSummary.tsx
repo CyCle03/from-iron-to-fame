@@ -5,6 +5,20 @@ import { useModalDialog } from '../hooks/useModalDialog';
 
 type Props = { game: Game; open: boolean; onClose: () => void };
 
+function particleRo(label: string): '로' | '으로' {
+  const lastChar = label.trim().slice(-1);
+  if (!lastChar) return '로';
+  if (/[0-9]/.test(lastChar)) {
+    return ['0', '3', '6'].includes(lastChar) ? '으로' : '로';
+  }
+  const code = lastChar.charCodeAt(0);
+  if (code >= 0xac00 && code <= 0xd7a3) {
+    const jong = (code - 0xac00) % 28;
+    return jong === 0 || jong === 8 ? '로' : '으로';
+  }
+  return '로';
+}
+
 export function SeasonRecapSummary({ game, open, onClose }: Props) {
   const [step, setStep] = useState(0);
   const summary = game.lastSeasonSummary;
@@ -50,7 +64,8 @@ export function SeasonRecapSummary({ game, open, onClose }: Props) {
           <div className="recap-page recap-hero-page">
             <p>{game.name}의 한 시즌이 끝났습니다</p>
             <h3>
-              <strong>{rankLabel(summary.rpAfter)}</strong>로 시즌을 마쳤어요
+              <strong>{rankLabel(summary.rpAfter)}</strong>
+              {particleRo(rankLabel(summary.rpAfter))} 시즌을 마쳤어요
             </h3>
             <div className="recap-scoreboard">
               <span>

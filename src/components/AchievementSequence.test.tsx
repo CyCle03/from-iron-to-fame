@@ -24,4 +24,17 @@ describe('AchievementSequence', () => {
     await user.click(screen.getByRole('button', { name: '모두 건너뛰기' }));
     expect(close).toHaveBeenCalledOnce();
   });
+
+  it('hides skip-all button when there is only a single achievement', () => {
+    render(
+      <AchievementSequence
+        events={[
+          { title: '슈퍼 마스터즈 1단계 결과', detail: '2위 · 345 CP', category: '대회 결과', repeat: false },
+        ]}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: '모두 건너뛰기' })).toBeNull();
+    expect(screen.getByRole('button', { name: '확인' })).toBeTruthy();
+  });
 });

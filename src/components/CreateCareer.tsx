@@ -31,6 +31,13 @@ export function CreateCareer({ onCreate, auth }: CreateCareerProps) {
   const [importError, setImportError] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
+  const goToStep = (nextStep: number) => {
+    setStep(nextStep);
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const chooseRole = (nextRole: Role) => {
     setRole(nextRole);
     setSelectedExperiment('');
@@ -75,22 +82,24 @@ export function CreateCareer({ onCreate, auth }: CreateCareerProps) {
       <p className="lead">
         아이언 신인에서 마스터즈·KEL·명예의 전당까지 도전하는 이터널 리턴 e스포츠 선수 육성 시뮬레이션
       </p>
-      <div className="quick-start-bar">
-        <button type="button" className="primary" onClick={quickStart}>
-          ⚡ 빠른 시작 (랜덤 신인)
-        </button>
-        <button type="button" onClick={() => fileInput.current?.click()}>
-          저장 파일 불러오기
-        </button>
-        {auth && <AuthControls {...auth} />}
-        <input
-          ref={fileInput}
-          type="file"
-          accept="application/json,.json"
-          hidden
-          onChange={(event) => void handleImportFile(event)}
-        />
-      </div>
+      {step === 0 && (
+        <div className="quick-start-bar">
+          <button type="button" className="primary" onClick={quickStart}>
+            ⚡ 빠른 시작 (랜덤 신인)
+          </button>
+          <button type="button" onClick={() => fileInput.current?.click()}>
+            저장 파일 불러오기
+          </button>
+          {auth && <AuthControls {...auth} />}
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(event) => void handleImportFile(event)}
+          />
+        </div>
+      )}
       {importError && (
         <p className="form-error" role="alert">
           불러올 수 없는 저장 파일입니다. JSON 백업 파일을 확인해 주세요.
@@ -297,12 +306,12 @@ export function CreateCareer({ onCreate, auth }: CreateCareerProps) {
         )}
         <div className="wizard-actions">
           {step > 0 && (
-            <button type="button" onClick={() => setStep(step - 1)}>
+            <button type="button" onClick={() => goToStep(step - 1)}>
               이전
             </button>
           )}
           {step < 3 ? (
-            <button type="button" className="primary" onClick={() => setStep(step + 1)}>
+            <button type="button" className="primary" onClick={() => goToStep(step + 1)}>
               다음
             </button>
           ) : (

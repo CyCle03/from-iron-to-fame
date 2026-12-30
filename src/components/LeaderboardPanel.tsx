@@ -63,7 +63,7 @@ export function LeaderboardPanel({ game, adapter, session }: LeaderboardPanelPro
               <th>선수</th>
               <th>대표 실험체</th>
               <th>티어 · RP</th>
-              <th>트로피</th>
+              <th>메이저 트로피</th>
               <th>평점</th>
             </tr>
           </thead>
@@ -78,7 +78,7 @@ export function LeaderboardPanel({ game, adapter, session }: LeaderboardPanelPro
                 <td data-label="티어 · RP">
                   {entry.rank} · {entry.rp.toLocaleString()} RP
                 </td>
-                <td data-label="트로피">{entry.trophies}개</td>
+                <td data-label="메이저 트로피">{entry.trophies}개</td>
                 <td data-label="평점">
                   <b>{entry.score.toLocaleString()}</b>
                 </td>

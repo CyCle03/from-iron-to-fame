@@ -55,6 +55,14 @@ function App() {
   const [result, setResult] = useState<SeasonAdvanceResult['tournamentResult']>(null);
   const [showSeasonRecap, setShowSeasonRecap] = useState(false);
   const [achievements, setAchievements] = useState<CareerAchievement[]>([]);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const navigateToSection = (targetTab: AppView, sectionId?: string) => {
+    setTab(targetTab);
+    if (!sectionId) return;
+    requestAnimationFrame(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
   const applyGameChange = (next: NonNullable<typeof game>) => {
     if (game) setAchievements(careerAchievements(game, next));
     setGame(next);
@@ -117,7 +125,7 @@ function App() {
   const nextGoal = nextCareerGoal(game);
   const actionsNeeded = collectActionNeeded(game);
   return (
-    <main className="app">
+    <main className={tab === '대시보드' ? 'app' : 'app is-subtab'}>
       <header>
         <div>
           <p className="eyebrow">
@@ -185,7 +193,7 @@ function App() {
               type="button"
               key={item.id}
               className={item.urgent ? 'action-chip urgent' : 'action-chip'}
-              onClick={() => setTab(item.targetTab)}
+              onClick={() => navigateToSection(item.targetTab, item.targetSectionId)}
             >
               {item.label} →
             </button>
@@ -238,7 +246,20 @@ function App() {
                 </div>
               )}
             </div>
-            <button onClick={() => setSeasonStep(0)}>이번 시즌으로 도전하기</button>
+            <button
+              onClick={() => {
+                if (nextGoal.actionTab) {
+                  navigateToSection(
+                    nextGoal.actionTab,
+                    nextGoal.actionTab === '팀·로스터' ? 'contract-panel' : undefined,
+                  );
+                } else {
+                  setSeasonStep(0);
+                }
+              }}
+            >
+              {nextGoal.actionLabel ?? '이번 시즌으로 도전하기'}
+            </button>
           </section>
           <SeasonPlanner
             game={game}
@@ -255,7 +276,11 @@ function App() {
           <SeasonReport game={game} />
           <SquadSynergyHud game={game} />
           <RankSnapshot matches={game.matches} title="최근 20경기" compact />
-          <details className="panel dashboard-details">
+          <details
+            className="panel dashboard-details"
+            open={detailsOpen}
+            onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
+          >
             <summary>
               <div>
                 <p className="eyebrow">PLAYER DETAILS</p>
@@ -268,7 +293,7 @@ function App() {
                   · 성장 중점 {(game.trainingFocus ?? []).map((x) => STAT_LABELS[x]).join('·')}
                 </b>
               </div>
-              <span>세부 능력치 펼치기</span>
+              <span>{detailsOpen ? '세부 능력치 접기' : '세부 능력치 펼치기'}</span>
             </summary>
             <div className="dashboard-details-body">
               <p className="official-note">{game.seasonEvent}</p>
