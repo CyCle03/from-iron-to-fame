@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Game } from '../engine/game';
 import {
   loadLocalCareerSync,
+  profileStorageKey,
   removeLocalCareerSync,
   saveLocalCareerSync,
   type CareerStorageAdapter,
@@ -19,25 +20,40 @@ export type UseCareerGameOptions = {
 export function useCareerGame(options?: UseCareerGameOptions) {
   const adapter = options?.adapter;
   const session = options?.session ?? null;
+  const storageKey = profileStorageKey(session);
 
-  const [initialState] = useState(() => loadLocalCareerSync());
+  const [initialState] = useState(() => loadLocalCareerSync(storageKey));
   const [game, setGameState] = useState<Game | null>(initialState.game);
   const [storageStatus, setStorageStatus] = useState<StorageStatus>(initialState.status);
+  const [loadedKey, setLoadedKey] = useState(storageKey);
 
   useEffect(() => {
-    if (!adapter || adapter.mode !== 'remote' || !session?.accountId) return;
+    if (adapter && adapter.mode === 'remote' && session?.accountId) {
+      let cancelled = false;
+      void adapter.load(session).then((loaded) => {
+        if (cancelled) return;
+        if (loaded.game) setGameState(loaded.game);
+        setStorageStatus(loaded.status);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
 
+    if (loadedKey === storageKey) return;
     let cancelled = false;
-    void adapter.load(session).then((loaded) => {
+    void Promise.resolve(loadLocalCareerSync(storageKey)).then((loaded) => {
       if (cancelled) return;
-      if (loaded.game) setGameState(loaded.game);
-      setStorageStatus(loaded.status);
+      setLoadedKey(storageKey);
+      if (loaded.game) {
+        setGameState(loaded.game);
+        setStorageStatus(loaded.status);
+      }
     });
-
     return () => {
       cancelled = true;
     };
-  }, [adapter, session]);
+  }, [adapter, session, storageKey, loadedKey]);
 
   const setGame = useCallback(
     (next: Game | null) => {
@@ -51,9 +67,9 @@ export function useCareerGame(options?: UseCareerGameOptions) {
         return;
       }
 
-      setStorageStatus((previous) => saveLocalCareerSync(next, undefined, previous));
+      setStorageStatus((previous) => saveLocalCareerSync(next, storageKey, previous));
     },
-    [adapter, session],
+    [adapter, session, storageKey],
   );
 
   const resetGame = useCallback(() => {
@@ -62,8 +78,8 @@ export function useCareerGame(options?: UseCareerGameOptions) {
       void adapter.remove(session);
       return;
     }
-    removeLocalCareerSync();
-  }, [adapter, session]);
+    removeLocalCareerSync(storageKey);
+  }, [adapter, session, storageKey]);
 
   const syncProfile = useCallback(async () => {
     if (!adapter) return;

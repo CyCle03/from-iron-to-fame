@@ -30,6 +30,11 @@ export interface CareerStorageAdapter {
   remove(session?: ProfileSession | null): Promise<void>;
 }
 
+export function profileStorageKey(session?: ProfileSession | null, baseKey = SAVE_KEY): string {
+  if (!session?.accountId) return baseKey;
+  return `${baseKey}:${session.provider ?? 'account'}:${session.accountId}`;
+}
+
 export function buildProfileEnvelope(
   game: Game,
   session?: ProfileSession | null,

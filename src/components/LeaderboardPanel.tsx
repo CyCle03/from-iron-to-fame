@@ -9,12 +9,15 @@ import {
   type LeaderboardEntry,
 } from '../adapters/leaderboard';
 
+import type { ProfileSession } from '../adapters/careerStorage';
+
 type LeaderboardPanelProps = {
   game: Game;
   adapter?: LeaderboardAdapter;
+  session?: ProfileSession | null;
 };
 
-export function LeaderboardPanel({ game, adapter }: LeaderboardPanelProps) {
+export function LeaderboardPanel({ game, adapter, session }: LeaderboardPanelProps) {
   const activeAdapter = useMemo(() => adapter ?? createLocalLeaderboardAdapter(), [adapter]);
   const [entries, setEntries] = useState<LeaderboardEntry[]>(() => loadLocalLeaderboardSync());
   const [submitted, setSubmitted] = useState(false);
@@ -22,8 +25,8 @@ export function LeaderboardPanel({ game, adapter }: LeaderboardPanelProps) {
   const currentScore = calculateCareerScore(game);
 
   const submitCurrent = async () => {
-    const entry = buildLeaderboardEntry(game);
-    const next = await activeAdapter.submit(entry);
+    const entry = buildLeaderboardEntry(game, session);
+    const next = await activeAdapter.submit(entry, session);
     setEntries(next);
     setSubmitted(true);
   };

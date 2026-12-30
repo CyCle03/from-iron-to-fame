@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import type { Game } from '../engine/game';
 import { NAVIGATION_TABS, type AppView, type NavigationTab } from '../constants/ui';
 import { SaveControls } from './SaveControls';
+import { AuthControls, type AuthControlsProps } from './AuthControls';
 
 type AppNavigationProps = {
   game: Game;
@@ -10,6 +11,7 @@ type AppNavigationProps = {
   onImport: (game: Game) => void;
   onReset: () => void;
   onRetire: () => void;
+  auth?: AuthControlsProps;
 };
 
 const labels: Record<NavigationTab, string> = {
@@ -27,6 +29,7 @@ export function AppNavigation({
   onImport,
   onReset,
   onRetire,
+  auth,
 }: AppNavigationProps) {
   const menuRef = useRef<HTMLDetailsElement>(null);
 
@@ -56,6 +59,7 @@ export function AppNavigation({
           <button className={activeTab === '게임 안내' ? 'active' : ''} onClick={() => navigate('게임 안내')}>
             게임 안내
           </button>
+          {auth && <AuthControls {...auth} />}
           <SaveControls game={game} onImport={onImport} onReset={onReset} onRetire={onRetire} />
         </div>
       </details>

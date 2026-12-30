@@ -3820,3 +3820,64 @@ li {
     text-align: left;
   }
 }
+
+/* Elcherlab Auth Modal */
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.auth-mode-tabs button {
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: #11182d;
+  color: var(--color-muted);
+  font-weight: 700;
+}
+.auth-mode-tabs button.active {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+}
+.auth-form {
+  display: grid;
+  gap: 8px;
+}
+.auth-form .primary {
+  min-height: 46px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: #101322;
+  font-weight: 800;
+  margin-top: 6px;
+}
+.auth-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.auth-checkbox input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.auth-account-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+}

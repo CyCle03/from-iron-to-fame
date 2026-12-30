@@ -20,14 +20,34 @@ import { TeamHub } from './components/TeamHub';
 import { ToastProvider, useToast } from './components/ToastProvider';
 import { STAT_LABELS, type AppView } from './constants/ui';
 import { useCareerGame } from './hooks/useCareerGame';
+import { useElcherlabAuth } from './hooks/useElcherlabAuth';
 import { careerAchievements, type CareerAchievement } from './application/careerAchievements';
 import { AchievementSequence } from './components/AchievementSequence';
 import { SquadSynergyHud } from './components/SquadSynergyHud';
 import { LeaderboardPanel } from './components/LeaderboardPanel';
 import './style.css';
 function App() {
-  const { game, setGame, resetGame, storageStatus } = useCareerGame();
+  const auth = useElcherlabAuth();
+  const { game, setGame, resetGame, storageStatus } = useCareerGame({ session: auth.session });
   const { notify } = useToast();
+  const authProps = {
+    user: auth.user,
+    loading: auth.loading,
+    onLogin: async (username: string, password: string) => {
+      const result = await auth.login(username, password);
+      if (result.ok) notify(`@${result.user.username} 계정으로 로그인했습니다.`);
+      return result;
+    },
+    onSignup: async (username: string, password: string, ageConfirm: boolean) => {
+      const result = await auth.signup(username, password, ageConfirm);
+      if (result.ok) notify(`@${result.user.username} 계정 가입 및 로그인 완료.`);
+      return result;
+    },
+    onLogout: async () => {
+      await auth.logout();
+      notify('로그아웃했습니다. 게스트 로컬 모드로 전환합니다.', 'info');
+    },
+  };
   const [seasonStep, setSeasonStep] = useState(0);
   const [plannedAction, setPlannedAction] = useState<Action | null>(null);
   const [report, setReport] = useState<string | null>(null);
@@ -59,7 +79,7 @@ function App() {
         )}
       </>
     );
-  if (!game) return <CreateCareer onCreate={setGame} />;
+  if (!game) return <CreateCareer onCreate={setGame} auth={authProps} />;
   const playWeek = (action: Action) => {
     const advanced = advanceCareerSeason(game, action);
     setAchievements(careerAchievements(game, advanced.game));
@@ -117,7 +137,9 @@ function App() {
           {storageStatus === 'remote-synced'
             ? '✓ 계정 프로필에 동기화됨'
             : storageStatus === 'saved'
-              ? '✓ 이 브라우저에 자동 저장됨'
+              ? auth.user
+                ? `✓ @${auth.user.username} 프로필 저장됨`
+                : '✓ 이 브라우저에 자동 저장됨'
               : '⚠ 임시 저장 모드 · JSON 백업 권장'}
         </small>
         <div className="credits">C {game.credits.toLocaleString()}</div>
@@ -152,6 +174,7 @@ function App() {
         onImport={setGame}
         onReset={handleReset}
         onRetire={() => applyGameChange(retireCareer(game))}
+        auth={authProps}
       />
       <div className="notice">✦ {report ?? game.notices[0]}</div>
       {actionsNeeded.length > 0 && (
@@ -289,7 +312,7 @@ function App() {
           <RankRecords game={game} />
           <HallOfFamePanel game={game} onChange={applyGameChange} />
           <CareerArchivePanel game={game} onChange={applyGameChange} />
-          <LeaderboardPanel game={game} />
+          <LeaderboardPanel game={game} session={auth.session} />
         </>
       )}
       {tab === '게임 안내' && <GameGuide />}

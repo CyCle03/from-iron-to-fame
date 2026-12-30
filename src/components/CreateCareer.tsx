@@ -15,10 +15,11 @@ import {
 import { STAT_LABELS } from '../constants/ui';
 import { randomChoice } from '../engine/random';
 import { parseProfileJson } from '../adapters/careerStorage';
+import { AuthControls, type AuthControlsProps } from './AuthControls';
 
-type CreateCareerProps = { onCreate: (game: Game) => void };
+type CreateCareerProps = { onCreate: (game: Game) => void; auth?: AuthControlsProps };
 
-export function CreateCareer({ onCreate }: CreateCareerProps) {
+export function CreateCareer({ onCreate, auth }: CreateCareerProps) {
   const [step, setStep] = useState(0);
   const [name, setName] = useState('루미아 신인');
   const [rank, setRank] = useState<Rank>('아이언');
@@ -81,6 +82,7 @@ export function CreateCareer({ onCreate }: CreateCareerProps) {
         <button type="button" onClick={() => fileInput.current?.click()}>
           저장 파일 불러오기
         </button>
+        {auth && <AuthControls {...auth} />}
         <input
           ref={fileInput}
           type="file"

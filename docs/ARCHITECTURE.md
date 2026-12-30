@@ -97,7 +97,8 @@ flowchart TB
 - `src/engine/squadSynergy.ts`: 3인 스쿼드 메타·조합·2인 시너지·시그니처·역할 밸런스 평가 순수 선택자.
 - `src/engine/tournamentHighlights.ts`: 대회 라운드 결과에서 오프닝·체크포인트·파이널 하이라이트 타임라인을 추출하는 순수 함수.
 - `src/engine/playerInsights.ts`: 능력치 `S~D` 등급, 리그 기준선, 시즌 패치 노트 적합도, 상단 응답 필요 알림 큐를 계산하는 순수 선택자.
-- `src/adapters/careerStorage.ts`: `CareerStorageAdapter`, `ProfileSaveEnvelope`, 로컬 `localStorage` 안전 폴백(`memory-only`·`save-failed`)과 향후 계정 로그인 기반 원격 프로필 저장·동기화 어댑터(`createRemoteCareerStorageAdapter`)를 제공한다.
+- `src/adapters/elcherlabAuth.ts`: `https://auth.elcherlab.com` 통합 인증(`/api/me`, `/api/login`, `/api/signup`, `/api/logout`) 클라이언트와 `ProfileSession` 변환을 제공한다(`*.elcherlab.com` 호스트에서만 자동 세션 조회).
+- `src/adapters/careerStorage.ts`: `CareerStorageAdapter`, `ProfileSaveEnvelope`, `profileStorageKey`(계정별 저장 슬롯 분리), 로컬 `localStorage` 안전 폴백(`memory-only`·`save-failed`)과 향후 계정 로그인 기반 원격 프로필 저장·동기화 어댑터(`createRemoteCareerStorageAdapter`)를 제공한다.
 - `src/hooks/useCareerGame.ts`: 저장 어댑터와 선택적 로그인 세션(`ProfileSession`)을 받아 브라우저/원격 저장 수명주기와 UI 상태를 연결한다.
 - `src/hooks/useModalDialog.ts`: 저장·시즌 결산·성취 모달의 포커스 순환·복귀와 스크롤 잠금을 공유한다.
 
