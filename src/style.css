@@ -3275,3 +3275,492 @@ li {
   background: rgb(174 185 220 / 12%);
   border: 1px solid rgb(174 185 220 / 28%);
 }
+
+/* Initial OVR preview (CreateCareer) */
+.ovr-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: #11182d;
+  border: 1px solid var(--color-border);
+}
+.ovr-badge {
+  display: grid;
+  place-items: center;
+  min-width: 78px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgb(244 189 85 / 12%);
+  border: 1px solid rgb(244 189 85 / 40%);
+}
+.ovr-badge small {
+  font-size: 11px;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.ovr-badge b {
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+.ovr-core-stats {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.ovr-core-stats span {
+  display: grid;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.ovr-core-stats small {
+  font-size: 11px;
+  color: var(--color-muted);
+}
+.ovr-core-stats b {
+  font-size: 17px;
+  color: var(--color-text);
+}
+
+/* Next goal progress gauges */
+.goal-progress-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  max-width: 420px;
+}
+.goal-progress-item span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.goal-progress-item small {
+  color: var(--color-muted);
+}
+.goal-progress-item b {
+  color: var(--color-text);
+}
+.goal-progress-item > i {
+  display: block;
+  height: 7px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+  overflow: hidden;
+}
+.goal-progress-item > i > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-success));
+}
+
+/* Blto-Chess inspired Squad & Synergy HUD */
+.synergy-hud {
+  margin-top: 18px;
+}
+.synergy-hud-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.synergy-hud-head h2 {
+  margin: 4px 0 0;
+  font-size: 20px;
+}
+.synergy-meta-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgb(244 189 85 / 12%);
+  border: 1px solid rgb(244 189 85 / 35%);
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.synergy-members {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.synergy-member {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: #11182d;
+  border: 1px solid var(--color-border);
+  min-width: 0;
+}
+.synergy-member.player {
+  border-color: rgb(244 189 85 / 55%);
+}
+.experiment-avatar {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 2px solid var(--color-accent);
+  background: var(--color-surface);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 16px;
+  overflow: hidden;
+}
+.experiment-avatar img,
+.er-hud .portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.synergy-member-info {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+}
+.synergy-member-info b {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.synergy-member-info b small {
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgb(255 118 93 / 20%);
+  color: var(--color-primary);
+  font-size: 10px;
+}
+.synergy-member-info span {
+  font-size: 12px;
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meta-fit-badge {
+  flex: 0 0 auto;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: #7ee8be;
+  background: rgb(98 217 168 / 15%);
+  border: 1px solid rgb(98 217 168 / 38%);
+}
+.synergy-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.synergy-trait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  background: #11182d;
+  border: 1px solid var(--color-border);
+  opacity: 0.72;
+}
+.synergy-trait.active {
+  opacity: 1;
+  border-color: rgb(98 217 168 / 50%);
+  background: rgb(98 217 168 / 10%);
+}
+.synergy-trait span {
+  display: grid;
+}
+.synergy-trait b {
+  font-size: 12px;
+}
+.synergy-trait small {
+  font-size: 11px;
+  color: var(--color-muted);
+}
+.synergy-trait em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+/* Tournament Highlight Timeline */
+.highlight-timeline {
+  list-style: none;
+  margin: 14px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.highlight-step {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: #11182d;
+  border: 1px solid var(--color-border);
+}
+.highlight-step.positive {
+  border-color: rgb(98 217 168 / 45%);
+}
+.highlight-step.clutch {
+  border-color: rgb(244 189 85 / 60%);
+  background: rgb(244 189 85 / 8%);
+}
+.highlight-phase {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+.highlight-step b {
+  font-size: 14px;
+}
+.highlight-step small {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+/* Leaderboard Panel */
+.leaderboard-panel {
+  margin-top: 18px;
+}
+.leaderboard-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.leaderboard-head h2 {
+  margin: 4px 0 0;
+}
+.leaderboard-score-box {
+  display: grid;
+  text-align: right;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: #11182d;
+  border: 1px solid rgb(244 189 85 / 40%);
+}
+.leaderboard-score-box small {
+  font-size: 11px;
+  color: var(--color-muted);
+}
+.leaderboard-score-box b {
+  font-size: 20px;
+  color: var(--color-accent);
+}
+.leaderboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+.leaderboard-actions button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 0;
+  background: var(--color-primary);
+  color: #101322;
+  font-weight: 800;
+}
+.leaderboard-actions small {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  font-size: 13px;
+}
+.leaderboard-table th {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .ovr-preview {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ovr-core-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .synergy-members,
+  .highlight-timeline {
+    grid-template-columns: 1fr;
+  }
+  .leaderboard-table thead {
+    display: none;
+  }
+  .leaderboard-table,
+  .leaderboard-table tbody,
+  .leaderboard-table tr,
+  .leaderboard-table td {
+    display: block;
+    width: 100%;
+  }
+  .leaderboard-table tr {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: #11182d;
+  }
+  .leaderboard-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border: 0;
+  }
+  .leaderboard-table td::before {
+    content: attr(data-label);
+    color: var(--color-muted);
+    font-size: 12px;
+  }
+}
+
+/* Teamfight Manager inspired Action Queue, Stat Grades, Patch Notes */
+.action-queue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.action-queue-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--color-accent);
+  margin-right: 4px;
+}
+.action-chip {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+.action-chip.urgent {
+  border-color: rgb(255 118 93 / 60%);
+  background: rgb(255 118 93 / 16%);
+  color: #ffd0c6;
+}
+.stat-grade {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+}
+.grade-S {
+  color: #101322;
+  background: #f4bd55;
+}
+.grade-A {
+  color: #101322;
+  background: #62d9a8;
+}
+.grade-B {
+  color: #dce9ff;
+  background: #365799;
+}
+.grade-C {
+  color: #d7dcf0;
+  background: #3a425e;
+}
+.grade-D {
+  color: #ffb8aa;
+  background: rgb(255 118 93 / 22%);
+}
+.stat-delta {
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 4px;
+}
+.stat-delta.up {
+  color: #7ee8be;
+}
+.stat-delta.down {
+  color: #ff9c8a;
+}
+.benchmark-note {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+.patch-notes-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.patch-fit-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgb(98 217 168 / 15%);
+  border: 1px solid rgb(98 217 168 / 45%);
+  color: #7ee8be;
+  font-size: 12px;
+  font-weight: 700;
+}
+.patch-role-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.patch-role {
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.patch-role.buff {
+  color: #7ee8be;
+  background: rgb(98 217 168 / 14%);
+  border: 1px solid rgb(98 217 168 / 40%);
+}
+.patch-role.neutral {
+  color: var(--color-muted);
+  background: rgb(174 185 220 / 10%);
+  border: 1px solid rgb(174 185 220 / 22%);
+}

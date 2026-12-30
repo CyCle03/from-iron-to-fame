@@ -17,6 +17,7 @@ import {
   playSuperMastersPhase,
 } from '../engine/superMastersProgress';
 import type { TournamentResult } from '../engine/tournament';
+import { buildTournamentHighlights } from '../engine/tournamentHighlights';
 
 type TournamentViewProps = {
   game: Game;
@@ -158,6 +159,23 @@ export function TournamentView({ game, result, onChange }: TournamentViewProps) 
             {activeResult.modifiers.mastery.toFixed(1)} · 로스터 {activeResult.modifiers.roster.toFixed(1)}
           </p>
           <small>전력에 더해진 보정값입니다. 최종 순위는 경기 난수와 상대 전력에도 영향을 받습니다.</small>
+          {(() => {
+            const highlights = buildTournamentHighlights(activeResult);
+            if (!highlights.length) return null;
+            return (
+              <ol className="highlight-timeline" aria-label="대회 승부처 하이라이트">
+                {highlights.map((item) => (
+                  <li key={`${item.phase}-${item.round}`} className={`highlight-step ${item.tone}`}>
+                    <span className="highlight-phase">
+                      {item.phase} · {item.round}R
+                    </span>
+                    <b>{item.title}</b>
+                    <small>{item.detail}</small>
+                  </li>
+                ))}
+              </ol>
+            );
+          })()}
           <table>
             <thead>
               <tr>

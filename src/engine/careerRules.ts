@@ -135,7 +135,29 @@ export const canPromoteTeamToKel = (game: Game, requirements: CareerRequirements
   game.mastersPoints >= requirements.kelTeamPromotionMastersPoints &&
   meetsKelRecentFinalRequirement(game, requirements);
 
-export function nextCareerGoal(game: Game): { title: string; detail: string } {
+export type CareerGoalProgress = {
+  label: string;
+  current: number;
+  target: number;
+  unit: string;
+  percent: number;
+};
+
+export type CareerGoal = {
+  title: string;
+  detail: string;
+  progress: CareerGoalProgress[];
+};
+
+const toProgress = (label: string, current: number, target: number, unit = ''): CareerGoalProgress => ({
+  label,
+  current,
+  target,
+  unit,
+  percent: target > 0 ? Math.min(100, Math.max(0, Math.round((current / target) * 100))) : 100,
+});
+
+export function nextCareerGoal(game: Game): CareerGoal {
   const qualificationRp = seasonQualificationRp(game);
   if (!game.teamName) {
     const rp = Math.max(0, CAREER_REQUIREMENTS.teamFormationRp - qualificationRp);
@@ -145,6 +167,10 @@ export function nextCareerGoal(game: Game): { title: string; detail: string } {
       detail:
         [rp ? '미스릴까지 ' + rp + ' RP' : '', fame ? '인지도 ' + fame : ''].filter(Boolean).join(' · ') ||
         '팀 화면에서 제안을 수락하세요',
+      progress: [
+        toProgress('시즌 대회 기준 RP', qualificationRp, CAREER_REQUIREMENTS.teamFormationRp, ' RP'),
+        toProgress('인지도', game.fame, CAREER_REQUIREMENTS.amateurTeamFame),
+      ],
     };
   }
   if (game.careerLeague !== 'KEL') {
@@ -156,15 +182,31 @@ export function nextCareerGoal(game: Game): { title: string; detail: string } {
         detail:
           [rp ? '데미갓까지 ' + rp + ' RP' : '', fame ? '인지도 ' + fame : ''].filter(Boolean).join(' · ') +
           ' 필요',
+        progress: [
+          toProgress('시즌 대회 기준 RP', qualificationRp, CAREER_REQUIREMENTS.mastersRp, ' RP'),
+          toProgress('인지도', game.fame, CAREER_REQUIREMENTS.mastersFame),
+        ],
       };
-    return { title: '마스터즈 진출', detail: '다음 시즌 진행 시 자동 참가합니다' };
+    return {
+      title: '마스터즈 진출',
+      detail: '다음 시즌 진행 시 자동 참가합니다',
+      progress: [
+        toProgress('시즌 대회 기준 RP', qualificationRp, CAREER_REQUIREMENTS.mastersRp, ' RP'),
+        toProgress('인지도', game.fame, CAREER_REQUIREMENTS.mastersFame),
+      ],
+    };
   }
   if (!game.retired)
     return {
       title: '명예의 전당 도전',
       detail: `히어로즈까지 메이저 우승 기록을 쌓으세요`,
+      progress: [toProgress('인지도', game.fame, 90), toProgress('트로피', game.trophies, 5, '개')],
     };
-  return { title: '커리어 기록 완성', detail: '명예의 전당 심사 조건을 확인하세요' };
+  return {
+    title: '커리어 기록 완성',
+    detail: '명예의 전당 심사 조건을 확인하세요',
+    progress: [toProgress('인지도', game.fame, 90)],
+  };
 }
 
 export function starterSwapImpact(game: Game, targetIndex: number) {

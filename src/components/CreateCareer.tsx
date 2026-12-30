@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import {
   backgrounds,
   createGame,
+  previewStartingStats,
   ranks,
   roleDescriptions,
   roleExperiments,
@@ -61,6 +62,8 @@ export function CreateCareer({ onCreate }: CreateCareerProps) {
       if (fileInput.current) fileInput.current.value = '';
     }
   };
+
+  const startingPreview = previewStartingStats(rank, background);
 
   return (
     <main className="create wizard">
@@ -149,6 +152,20 @@ export function CreateCareer({ onCreate }: CreateCareerProps) {
                 );
               })}
             </div>
+            <div className="ovr-preview" aria-live="polite">
+              <div className="ovr-badge">
+                <small>초기 OVR</small>
+                <b>{startingPreview.overall}</b>
+              </div>
+              <div className="ovr-core-stats">
+                {(['physical', 'combat', 'macro', 'judgement'] as StatKey[]).map((key) => (
+                  <span key={key}>
+                    <small>{STAT_LABELS[key]}</small>
+                    <b>{startingPreview.stats[key]}</b>
+                  </span>
+                ))}
+              </div>
+            </div>
           </>
         )}
         {step === 1 && (
@@ -230,6 +247,20 @@ export function CreateCareer({ onCreate }: CreateCareerProps) {
                 </select>
               </label>
             </div>
+            <div className="ovr-preview" aria-live="polite">
+              <div className="ovr-badge">
+                <small>초기 OVR</small>
+                <b>{startingPreview.overall}</b>
+              </div>
+              <div className="ovr-core-stats">
+                {(['physical', 'combat', 'macro', 'judgement'] as StatKey[]).map((key) => (
+                  <span key={key}>
+                    <small>{STAT_LABELS[key]}</small>
+                    <b>{startingPreview.stats[key]}</b>
+                  </span>
+                ))}
+              </div>
+            </div>
           </>
         )}
         {step === 3 && (
@@ -238,13 +269,27 @@ export function CreateCareer({ onCreate }: CreateCareerProps) {
             <div className="wizard-summary">
               <b>{name || '루미아 신인'}</b>
               <span>
-                {rank} · {background} · {role}
+                {rank} · {background} · {role} · 초기 OVR {startingPreview.overall}
               </span>
               <span>주력 실험체 · {selectedExperiment || '역할군 내 무작위 배정'}</span>
               <span>
                 성장 중점 · {STAT_LABELS[focusA]} · {STAT_LABELS[focusB]}
               </span>
               <small>3인 스쿼드와 초기 팀원 조합은 커리어 시작 시 정해집니다.</small>
+            </div>
+            <div className="ovr-preview" aria-live="polite">
+              <div className="ovr-badge">
+                <small>초기 OVR</small>
+                <b>{startingPreview.overall}</b>
+              </div>
+              <div className="ovr-core-stats">
+                {(['physical', 'combat', 'macro', 'judgement'] as StatKey[]).map((key) => (
+                  <span key={key}>
+                    <small>{STAT_LABELS[key]}</small>
+                    <b>{startingPreview.stats[key]}</b>
+                  </span>
+                ))}
+              </div>
             </div>
           </>
         )}

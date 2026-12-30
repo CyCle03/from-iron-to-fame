@@ -30,19 +30,7 @@ export type Background =
 export type Role = '탱커' | '근거리 딜러' | '원거리 딜러' | '스킬 증폭 딜러' | '서포터' | '하이퍼캐리';
 export type ExperimentTag = '하이퍼캐리';
 export const experimentTags: Record<ExperimentTag, string[]> = {
-  하이퍼캐리: [
-    '쇼이치',
-    '타지아',
-    '이바',
-    '알렉스',
-    '아델라',
-    '실비아',
-    '마르티나',
-    '칼라',
-    '띠아',
-    '이렘',
-    '슈린',
-  ],
+  하이퍼캐리: ['쇼이치', '타지아', '이바', '마르티나', '리오', '나딘', '카티야'],
 };
 export const hasExperimentTag = (name: string, tag: ExperimentTag) => experimentTags[tag].includes(name);
 /** 91-character S12 roster. One primary career role per experiment; weapon variants are collapsed. */
@@ -93,6 +81,8 @@ export const roleExperiments: Record<Role, string[]> = {
     '미르카',
     '펜리르',
     '비형',
+    '알렉스',
+    '실비아',
   ],
   '원거리 딜러': [
     '아야',
@@ -134,9 +124,10 @@ export const roleExperiments: Record<Role, string[]> = {
     '루치아',
     '크레이버',
     '아르다',
+    '이렘',
   ],
   서포터: ['요한', '프리야', '레니', '샬럿'],
-  하이퍼캐리: ['쇼이치', '이바', '알렉스', '실비아', '마르티나', '타지아', '이렘'],
+  하이퍼캐리: ['쇼이치', '이바', '마르티나', '타지아'],
 };
 export type Equipment = {
   id: string;
@@ -510,6 +501,25 @@ export function createSeasonMeta(season: number): SeasonMeta {
     description: strongRoles.join(' · ') + ' 역할의 대회 전력이 상승합니다.',
   };
 }
+export function previewStartingStats(rank: Rank, background: Background): { stats: Stats; overall: number } {
+  const base = 38 + ranks.indexOf(rank) * 5;
+  const stats: Stats = {
+    physical: base,
+    combat: base,
+    macro: base,
+    judgement: base,
+    teamwork: base,
+    mental: base,
+    focus: base,
+    adaptability: base,
+  };
+  for (const [k, v] of Object.entries(backgrounds[background].buffs))
+    stats[k as keyof Stats] = clamp(stats[k as keyof Stats] + (v ?? 0));
+  const values = Object.values(stats);
+  const overall = Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
+  return { stats, overall };
+}
+
 export function createGame(
   name: string,
   rank: Rank,

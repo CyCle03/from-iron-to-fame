@@ -49,8 +49,15 @@ describe('career engine', () => {
     expect(roleForExperiment('테오도르')).toBe('원거리 딜러');
     expect(hyperCarryTankers.every((name) => roleForExperiment(name) === '탱커')).toBe(true);
     expect(experimentTags['하이퍼캐리'].every((name) => characters.includes(name))).toBe(true);
-    expect(hasExperimentTag('아델라', '하이퍼캐리')).toBe(true);
-    expect(hasExperimentTag('슈린', '하이퍼캐리')).toBe(true);
+    expect(roleForExperiment('알렉스')).toBe('근거리 딜러');
+    expect(roleForExperiment('실비아')).toBe('근거리 딜러');
+    expect(roleForExperiment('이렘')).toBe('스킬 증폭 딜러');
+    expect(roleForExperiment('리오')).toBe('원거리 딜러');
+    expect(hasExperimentTag('알렉스', '하이퍼캐리')).toBe(false);
+    expect(hasExperimentTag('실비아', '하이퍼캐리')).toBe(false);
+    expect(hasExperimentTag('이렘', '하이퍼캐리')).toBe(false);
+    expect(hasExperimentTag('리오', '하이퍼캐리')).toBe(true);
+    expect(hasExperimentTag('쇼이치', '하이퍼캐리')).toBe(true);
     expect(roleExperiments['원거리 딜러']).toContain('테오도르');
     expect(roleExperiments['탱커']).toEqual(expect.arrayContaining(['쇼우', '케네스', '세레스']));
     expect(roleExperiments['스킬 증폭 딜러']).toEqual(

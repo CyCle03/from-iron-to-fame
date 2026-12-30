@@ -16,7 +16,9 @@ import {
 } from '../engine/game';
 import { copyCareerShareText, saveCareerCard } from '../utils/careerCard';
 import { scoutOfferContext, starterSwapImpact } from '../engine/careerRules';
+import { evaluatePatchNotes } from '../engine/playerInsights';
 import { SaveControls } from './SaveControls';
+import { LeaderboardPanel } from './LeaderboardPanel';
 
 type GamePanelProps = {
   game: Game;
@@ -24,12 +26,32 @@ type GamePanelProps = {
 };
 
 export function ExperimentPoolPanel({ game, onChange }: GamePanelProps) {
+  const patch = evaluatePatchNotes(game);
   return (
     <section className="panel pool-panel">
-      <div className="meta-banner">
-        <p className="eyebrow">CURRENT PATCH META</p>
-        <h2>{game.seasonMeta.name}</h2>
-        <p>{game.seasonMeta.description}</p>
+      <div className="meta-banner patch-notes-card">
+        <div className="patch-notes-head">
+          <div>
+            <p className="eyebrow">SEASON {patch.season} PATCH NOTES</p>
+            <h2>{patch.metaName}</h2>
+          </div>
+          <span className="patch-fit-pill">
+            내 풀 메타 적합 {patch.poolFitCount}/{patch.poolTotal}
+          </span>
+        </div>
+        <p>{patch.description}</p>
+        <div className="patch-role-chips">
+          {patch.buffedRoles.map((role) => (
+            <span key={role} className="patch-role buff">
+              ▲ {role} (+5)
+            </span>
+          ))}
+          {patch.otherRoles.map((role) => (
+            <span key={role} className="patch-role neutral">
+              {role}
+            </span>
+          ))}
+        </div>
       </div>
       <h2>대회 실험체 풀</h2>
       <p>
@@ -55,9 +77,15 @@ export function ExperimentPoolPanel({ game, onChange }: GamePanelProps) {
                 >
                   {characters
                     .filter((character) => !game.experimentPool.includes(character) || character === name)
-                    .map((character) => (
-                      <option key={character}>{character}</option>
-                    ))}
+                    .map((character) => {
+                      const charRole = roleForExperiment(character);
+                      const isBuffed = Boolean(charRole && game.seasonMeta.strongRoles.includes(charRole));
+                      return (
+                        <option key={character} value={character}>
+                          {isBuffed ? `${character} [메타 +5]` : character}
+                        </option>
+                      );
+                    })}
                 </select>
               )}
             </article>
@@ -339,6 +367,7 @@ export function RetiredCareer({ game, onChange, onImport, onReset }: RetiredCare
         </button>
         {missing.length > 0 && <p className="official-note">미충족 조건: {missing.join(' · ')}</p>}
       </section>
+      <LeaderboardPanel game={game} />
     </main>
   );
 }

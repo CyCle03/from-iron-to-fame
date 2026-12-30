@@ -12,6 +12,7 @@ import {
   retireCareer,
 } from './engine/game';
 import { nextCareerGoal } from './engine/careerRules';
+import { collectActionNeeded, leagueBenchmarkStat, statGrade } from './engine/playerInsights';
 import { advanceCareerSeason, type SeasonAdvanceResult } from './application/advanceCareerSeason';
 import { CareerArchivePanel, ExperimentPoolPanel, RetiredCareer } from './components/CareerPanels';
 import { HallOfFamePanel } from './components/HallOfFamePanel';
@@ -31,6 +32,9 @@ import { STAT_LABELS, type AppView } from './constants/ui';
 import { useCareerGame } from './hooks/useCareerGame';
 import { careerAchievements, type CareerAchievement } from './application/careerAchievements';
 import { AchievementSequence } from './components/AchievementSequence';
+import { SquadSynergyHud } from './components/SquadSynergyHud';
+import { LeaderboardPanel } from './components/LeaderboardPanel';
+import { getExperimentAsset } from './adapters/assetRegistry';
 import './style.css';
 function App() {
   const { game, setGame, resetGame, storageStatus } = useCareerGame();
@@ -79,17 +83,30 @@ function App() {
     setPlannedAction(advanced.game.lastSeasonPlan);
     setTab('대시보드');
   };
-  const stat = (label: string, value: number) => (
-    <div className="stat">
-      <span>{label}</span>
-      <b>{value}</b>
-      <i>
-        <i style={{ width: `${value}%` }} />
-      </i>
-    </div>
-  );
+  const benchmark = leagueBenchmarkStat(game.careerLeague);
+  const stat = (label: string, value: number) => {
+    const grade = statGrade(value);
+    const diff = value - benchmark;
+    return (
+      <div className="stat">
+        <span>
+          {label} <em className={`stat-grade grade-${grade}`}>{grade}</em>
+        </span>
+        <b>
+          {value}{' '}
+          <small className={diff >= 0 ? 'stat-delta up' : 'stat-delta down'}>
+            {diff >= 0 ? `+${diff}` : diff}
+          </small>
+        </b>
+        <i>
+          <i style={{ width: `${value}%` }} />
+        </i>
+      </div>
+    );
+  };
   const rankStep = nextRankStep(game.rp);
   const nextGoal = nextCareerGoal(game);
+  const actionsNeeded = collectActionNeeded(game);
   const hallHonorReady = canReceiveHallHonor(game, '스타즈') || canReceiveHallHonor(game, '히어로즈');
   return (
     <main className="app">
@@ -149,6 +166,21 @@ function App() {
         onRetire={() => applyGameChange(retireCareer(game))}
       />
       <div className="notice">✦ {report ?? game.notices[0]}</div>
+      {actionsNeeded.length > 0 && (
+        <div className="action-queue" aria-label="응답 필요 알림">
+          <span className="action-queue-label">응답 필요</span>
+          {actionsNeeded.map((item) => (
+            <button
+              type="button"
+              key={item.id}
+              className={item.urgent ? 'action-chip urgent' : 'action-chip'}
+              onClick={() => setTab(item.targetTab)}
+            >
+              {item.label} →
+            </button>
+          ))}
+        </div>
+      )}
       {tab === '대시보드' && (
         <>
           <section className="career-track">
@@ -171,6 +203,29 @@ function App() {
               <p className="eyebrow">NEXT CAREER MOMENT</p>
               <h2>{nextGoal.title}</h2>
               <p>{nextGoal.detail}</p>
+              {nextGoal.progress.length > 0 && (
+                <div className="goal-progress-list">
+                  {nextGoal.progress.map((item) => (
+                    <div key={item.label} className="goal-progress-item">
+                      <span>
+                        <small>{item.label}</small>
+                        <b>
+                          {item.current.toLocaleString()} / {item.target.toLocaleString()}
+                          {item.unit}
+                        </b>
+                      </span>
+                      <i
+                        role="progressbar"
+                        aria-valuenow={item.percent}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                      >
+                        <i style={{ width: `${item.percent}%` }} />
+                      </i>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
             <button onClick={() => setSeasonStep(0)}>이번 시즌으로 도전하기</button>
           </section>
@@ -206,8 +261,16 @@ function App() {
             <small>한 번의 선택으로 12주(1시즌)가 진행되며, 1년은 약 3개 시즌입니다.</small>
           </section>
           <RankSnapshot matches={game.matches} title="최근 20경기" compact />
+          <SquadSynergyHud game={game} />
           <section className="er-hud">
-            <div className="portrait">{game.main.slice(0, 1)}</div>
+            {(() => {
+              const mainAsset = getExperimentAsset(game.main, game.role);
+              return (
+                <div className="portrait" style={{ borderColor: mainAsset.accentColor }}>
+                  {mainAsset.imageUrl ? <img src={mainAsset.imageUrl} alt={game.main} /> : mainAsset.monogram}
+                </div>
+              );
+            })()}
             <div className="hud-bars">
               <div>
                 <span>주력 숙련도</span>
@@ -298,7 +361,12 @@ function App() {
                 </div>
               </div>
               <div>
-                <h3>핵심 능력치</h3>
+                <h3>
+                  핵심 능력치{' '}
+                  <small className="benchmark-note">
+                    {game.careerLeague} 기준 {benchmark}
+                  </small>
+                </h3>
                 <div className="stats">
                   {stat('피지컬', game.stats.physical)}
                   {stat('교전', game.stats.combat)}
@@ -332,6 +400,7 @@ function App() {
           <RankRecords game={game} />
           <HallOfFamePanel game={game} onChange={applyGameChange} />
           <CareerArchivePanel game={game} onChange={applyGameChange} />
+          <LeaderboardPanel game={game} />
         </>
       )}
       {tab === '게임 안내' && <GameGuide />}

@@ -118,10 +118,15 @@ describe('career rules', () => {
   });
 
   it('describes the next unmet career goal', () => {
-    expect(nextCareerGoal(career({ rp: 7600, fame: 0 }))).toEqual({
+    const goal = nextCareerGoal(career({ rp: 7600, fame: 0 }));
+    expect(goal).toMatchObject({
       title: '아마추어 팀 합류',
       detail: '인지도 5',
     });
+    expect(goal.progress).toEqual([
+      { label: '시즌 대회 기준 RP', current: 7600, target: 7600, unit: ' RP', percent: 100 },
+      { label: '인지도', current: 0, target: 5, unit: '', percent: 0 },
+    ]);
     expect(
       nextCareerGoal(career({ teamName: '테스트 팀', careerLeague: '아마추어', rp: 8300, fame: 70 })).detail,
     ).toContain('데미갓까지 100 RP');

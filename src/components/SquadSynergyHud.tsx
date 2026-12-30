@@ -1,0 +1,68 @@
+import type { Game } from '../engine/game';
+import { evaluateSquadSynergy } from '../engine/squadSynergy';
+import { getExperimentAsset } from '../adapters/assetRegistry';
+
+type SquadSynergyHudProps = {
+  game: Game;
+};
+
+export function SquadSynergyHud({ game }: SquadSynergyHudProps) {
+  const synergy = evaluateSquadSynergy(game);
+
+  return (
+    <section className="panel synergy-hud" aria-labelledby="squad-synergy-title">
+      <div className="synergy-hud-head">
+        <div>
+          <p className="eyebrow">SQUAD & SYNERGY HUD</p>
+          <h2 id="squad-synergy-title">3인 스쿼드 · 활성 시너지 {synergy.activeCount}개</h2>
+        </div>
+        <span className="synergy-meta-pill">{game.seasonMeta.name}</span>
+      </div>
+
+      <div className="synergy-members">
+        {synergy.members.map((member, index) => {
+          const asset = getExperimentAsset(member.experiment, member.role);
+          return (
+            <div
+              key={`${member.name}-${member.experiment}-${index}`}
+              className={member.isPlayer ? 'synergy-member player' : 'synergy-member'}
+            >
+              <div
+                className="experiment-avatar"
+                style={{ borderColor: asset.accentColor }}
+                aria-hidden="true"
+              >
+                {asset.imageUrl ? (
+                  <img src={asset.imageUrl} alt="" />
+                ) : (
+                  <span style={{ color: asset.accentColor }}>{asset.monogram}</span>
+                )}
+              </div>
+              <div className="synergy-member-info">
+                <b>
+                  {member.experiment} {member.isPlayer && <small>나</small>}
+                </b>
+                <span>
+                  {member.role ?? '미배정'} · {member.name}
+                </span>
+              </div>
+              {member.metaFit && <em className="meta-fit-badge">메타 +5</em>}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="synergy-traits">
+        {synergy.traits.map((trait) => (
+          <div key={trait.id} className={trait.active ? 'synergy-trait active' : 'synergy-trait'}>
+            <span>
+              <b>{trait.label}</b>
+              <small>{trait.detail}</small>
+            </span>
+            {trait.bonusText && <em>{trait.bonusText}</em>}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
