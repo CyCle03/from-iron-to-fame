@@ -208,10 +208,28 @@ export function formatCareerShareText(game: Game): string {
 }
 
 export async function copyCareerShareText(game: Game): Promise<boolean> {
-  if (!navigator.clipboard?.writeText) return false;
+  const text = formatCareerShareText(game);
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to legacy textarea copy for sandboxed iframes
+    }
+  }
+  if (typeof document === 'undefined') return false;
   try {
-    await navigator.clipboard.writeText(formatCareerShareText(game));
-    return true;
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    area.style.pointerEvents = 'none';
+    document.body.appendChild(area);
+    area.select();
+    const ok = typeof document.execCommand === 'function' && document.execCommand('copy');
+    document.body.removeChild(area);
+    return ok;
   } catch {
     return false;
   }
