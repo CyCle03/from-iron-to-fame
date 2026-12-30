@@ -4442,3 +4442,60 @@ input[type='file'][hidden] {
   font-weight: 700;
   color: var(--color-accent);
 }
+
+/* Rival Matchup Banner & Replay Controls */
+.rival-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-md);
+  background: #10172b;
+  border: 1px solid var(--color-border);
+}
+.rival-banner.status-leading {
+  border-color: rgb(98 217 168 / 55%);
+}
+.rival-banner.status-chasing {
+  border-color: rgb(255 118 93 / 55%);
+}
+.rival-banner strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--color-text);
+}
+.rival-banner small {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.cutline-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.cutline-pill.safe {
+  background: rgb(98 217 168 / 16%);
+  color: var(--color-success);
+}
+.cutline-pill.chase {
+  background: rgb(255 118 93 / 16%);
+  color: var(--color-primary);
+}
+.standing-row.is-player {
+  border-color: rgb(244 189 85 / 60%);
+  background: rgb(244 189 85 / 8%);
+}
+.standing-row.is-rival {
+  border-color: rgb(255 118 93 / 45%);
+}
+.replay-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}

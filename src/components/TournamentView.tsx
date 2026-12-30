@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { joinAmateurTeam, joinKel, promoteTeamToKel, type Game } from '../engine/game';
 import {
   canJoinAmateurTeam,
@@ -30,6 +30,7 @@ type TournamentViewProps = {
 export function TournamentView({ game, result, onChange }: TournamentViewProps) {
   const [superResult, setSuperResult] = useState<TournamentResult | null>(null);
   const [selectedRound, setSelectedRound] = useState<number | null>(null);
+  const [isReplaying, setIsReplaying] = useState(false);
   const qualificationRp = seasonQualificationRp(game);
   const superMasters = currentSuperMastersSeason(game);
   const dailyRoster = buildDailyRoster(game);
@@ -38,6 +39,38 @@ export function TournamentView({ game, result, onChange }: TournamentViewProps) 
     activeResult?.rounds.find((round) => round.round === selectedRound) ??
     activeResult?.rounds.at(-1) ??
     null;
+
+  useEffect(() => {
+    if (!isReplaying || !activeResult || activeResult.rounds.length === 0) return;
+    const rounds = activeResult.rounds;
+    const currentIdx = Math.max(
+      0,
+      rounds.findIndex((round) => round.round === selectedRound),
+    );
+    const timer = window.setTimeout(() => {
+      const nextIdx = currentIdx + 1;
+      if (nextIdx >= rounds.length) {
+        setIsReplaying(false);
+        return;
+      }
+      const nextRound = rounds[nextIdx];
+      setSelectedRound(nextRound.round);
+      playSound(nextRound.place === 1 ? 'trophy' : 'click');
+    }, 850);
+    return () => window.clearTimeout(timer);
+  }, [isReplaying, selectedRound, activeResult]);
+
+  const toggleReplay = () => {
+    if (!activeResult || activeResult.rounds.length === 0) return;
+    if (isReplaying) {
+      setIsReplaying(false);
+      return;
+    }
+    const first = activeResult.rounds[0];
+    setSelectedRound(first.round);
+    setIsReplaying(true);
+    playSound(first.place === 1 ? 'trophy' : 'click');
+  };
   const competitionName = (kind: Game['competitionHistory'][number]['kind'], stage: number) => {
     if (kind === '마스터즈') return `마스터즈 ${stage}단계`;
     if (kind === '슈퍼 마스터즈')
@@ -205,6 +238,12 @@ export function TournamentView({ game, result, onChange }: TournamentViewProps) 
           <small>전력에 더해진 보정값입니다. 최종 순위는 경기 난수와 상대 전력에도 영향을 받습니다.</small>
           {activeResult.rounds.length > 0 && (
             <div className="round-replay-bar" aria-label="라운드별 리플레이 탐색">
+              <div className="replay-controls">
+                <small className="eyebrow">ROUND REPLAY</small>
+                <button type="button" className="subtle-btn" onClick={toggleReplay}>
+                  {isReplaying ? '⏸ 리플레이 일시정지' : '▶ 라이브 리플레이 재생'}
+                </button>
+              </div>
               <div className="round-chip-strip">
                 {activeResult.rounds.map((round) => {
                   const isSelected = focusedRound?.round === round.round;
@@ -214,6 +253,7 @@ export function TournamentView({ game, result, onChange }: TournamentViewProps) 
                       type="button"
                       className={`round-chip${isSelected ? ' active' : ''}${round.place === 1 ? ' win' : round.place <= 3 ? ' top3' : ''}`}
                       onClick={() => {
+                        setIsReplaying(false);
                         playSound('click');
                         setSelectedRound(round.round);
                       }}
