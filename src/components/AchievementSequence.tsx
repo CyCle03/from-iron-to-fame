@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { CareerAchievement } from '../application/careerAchievements';
 import { useModalDialog } from '../hooks/useModalDialog';
+import { CelebrationCanvas } from './CelebrationCanvas';
 
 type Props = { events: CareerAchievement[]; onClose: () => void };
 
@@ -8,8 +9,10 @@ export function AchievementSequence({ events, onClose }: Props) {
   const [index, setIndex] = useState(0);
   const { ref } = useModalDialog(true, onClose);
   const event = events[index];
+  const celebrate = event.title.includes('우승') || event.category === '커리어 이정표';
   return (
     <div className="season-recap-backdrop">
+      <CelebrationCanvas active={celebrate} />
       <section
         ref={ref}
         className="season-recap achievement-sequence"

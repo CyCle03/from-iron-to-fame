@@ -1,7 +1,13 @@
 import { useRef, useState } from 'react';
 import type { Game } from '../engine/game';
 import { NAVIGATION_TABS, type AppView, type NavigationTab } from '../constants/ui';
-import { isSoundMuted, playSound, toggleSoundMuted } from '../adapters/soundEngine';
+import {
+  getSoundVolume,
+  isSoundMuted,
+  playSound,
+  setSoundVolume,
+  toggleSoundMuted,
+} from '../adapters/soundEngine';
 import { SaveControls } from './SaveControls';
 import { AuthControls, type AuthControlsProps } from './AuthControls';
 import { useToast } from './ToastProvider';
@@ -35,6 +41,7 @@ export function AppNavigation({
 }: AppNavigationProps) {
   const menuRef = useRef<HTMLDetailsElement>(null);
   const [muted, setMuted] = useState(() => isSoundMuted());
+  const [volume, setVolume] = useState(() => Math.round(getSoundVolume() * 100));
   const [showLog, setShowLog] = useState(false);
   const { history, clearHistory } = useToast();
 
@@ -81,8 +88,27 @@ export function AppNavigation({
             게임 안내
           </button>
           <button type="button" onClick={handleToggleSound} aria-pressed={!muted}>
-            {muted ? '🔇 효과음 꺼짐' : '🔊 효과음 켜짐'}
+            {muted ? '🔇 효과음 꺼짐' : `🔊 효과음 켜짐 (${volume}%)`}
           </button>
+          {!muted && (
+            <label className="sound-volume-control">
+              <small>효과음 크기 ({volume}%)</small>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={10}
+                value={volume}
+                aria-label="효과음 크기"
+                onChange={(event) => {
+                  const next = Number(event.target.value);
+                  setVolume(next);
+                  setSoundVolume(next / 100);
+                  playSound('click');
+                }}
+              />
+            </label>
+          )}
           <button type="button" onClick={() => setShowLog((prev) => !prev)}>
             {showLog ? '알림 기록 접기' : `최근 알림 (${history.length})`}
           </button>

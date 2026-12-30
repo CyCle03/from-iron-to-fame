@@ -96,6 +96,8 @@ flowchart TB
 - `src/adapters/soundEngine.ts`: 외부 오디오 에셋 의존성 없는 순수 Web Audio API 효과음 신스 엔진과 음소거 설정 저장(샌드박스 iframe 안전 폴백).
 - `src/adapters/leaderboard.ts`: 로컬 명예의 전당 랭킹 저장 및 향후 계정 로그인 기반 원격 리더보드 계약(`LeaderboardAdapter`).
 - `src/engine/esportsNews.ts`: 현재 커리어·패치 메타·이적 시장·대회 기록으로 루미아 e스포츠 속보 와이어를 생성하는 순수 선택자.
+- `src/engine/milestones.ts`: 기존 커리어 상태에서 16종 영구 업적·트로피 달성률과 진행 텍스트를 계산하는 순수 선택자(저장 스키마 7 호환).
+- `src/engine/rivalTracker.ts`: 마스터즈 48팀 스탠딩에서 최인접 라이벌 팀과 7위 파이널 직행 컷라인 격차를 계산하는 순수 선택자.
 - `src/engine/squadSynergy.ts`: 3인 스쿼드 메타·조합·2인 시너지·시그니처·역할 밸런스 평가 순수 선택자.
 - `src/engine/tournamentHighlights.ts`: 대회 라운드 결과에서 오프닝·체크포인트·파이널 하이라이트 타임라인을 추출하는 순수 함수.
 - `src/engine/playerInsights.ts`: 능력치 `S~D` 등급, 리그 기준선, 시즌 패치 노트 적합도, 상단 응답 필요 알림 큐를 계산하는 순수 선택자.

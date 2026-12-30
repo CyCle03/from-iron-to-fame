@@ -1,4 +1,5 @@
 const SOUND_PREF_KEY = 'iron-to-fame-sound-v1';
+const SOUND_VOL_KEY = 'iron-to-fame-sound-vol-v1';
 
 export type SoundEffect =
   'click' | 'seasonComplete' | 'rankUp' | 'trophy' | 'purchase' | 'contract' | 'hallOfFame' | 'warning';
@@ -53,7 +54,35 @@ const EFFECT_PATTERNS: Record<SoundEffect, ToneStep[]> = {
 };
 
 let memoryMuted = false;
+let memoryVolume = 0.7;
 let sharedAudioContext: AudioContext | null = null;
+
+const clampVolume = (value: number) => Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0.7));
+
+export function getSoundVolume(): number {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return memoryVolume;
+    const raw = window.localStorage.getItem(SOUND_VOL_KEY);
+    if (raw === null) return memoryVolume;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? clampVolume(parsed) : memoryVolume;
+  } catch {
+    return memoryVolume;
+  }
+}
+
+export function setSoundVolume(volume: number): number {
+  const clamped = clampVolume(volume);
+  memoryVolume = clamped;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(SOUND_VOL_KEY, String(clamped));
+    }
+  } catch {
+    // Ignore storage errors in sandboxed iframes
+  }
+  return clamped;
+}
 
 function readStoredMuted(): boolean {
   try {
@@ -107,7 +136,8 @@ function getAudioContext(): AudioContext | null {
 }
 
 export function playSound(effect: SoundEffect): boolean {
-  if (isSoundMuted()) return false;
+  const volume = getSoundVolume();
+  if (isSoundMuted() || volume <= 0) return false;
   const ctx = getAudioContext();
   if (!ctx) return false;
 
@@ -123,7 +153,7 @@ export function playSound(effect: SoundEffect): boolean {
       osc.type = step.type ?? 'triangle';
       osc.frequency.setValueAtTime(step.freq, start);
 
-      const peak = step.gain ?? 0.06;
+      const peak = Math.max(0.0002, (step.gain ?? 0.06) * volume);
       gain.gain.setValueAtTime(0.0001, start);
       gain.gain.exponentialRampToValueAtTime(peak, start + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, end);

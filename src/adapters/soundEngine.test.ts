@@ -1,11 +1,28 @@
 // @vitest-environment jsdom
 import { describe, expect, it, beforeEach } from 'vitest';
-import { isSoundMuted, playSound, setSoundMuted, toggleSoundMuted } from './soundEngine';
+import {
+  getSoundVolume,
+  isSoundMuted,
+  playSound,
+  setSoundMuted,
+  setSoundVolume,
+  toggleSoundMuted,
+} from './soundEngine';
 
 describe('soundEngine', () => {
   beforeEach(() => {
     window.localStorage.clear();
     setSoundMuted(false);
+    setSoundVolume(0.7);
+  });
+
+  it('clamps and persists sound volume', () => {
+    expect(getSoundVolume()).toBe(0.7);
+    expect(setSoundVolume(1.5)).toBe(1);
+    expect(getSoundVolume()).toBe(1);
+    expect(setSoundVolume(-0.2)).toBe(0);
+    expect(getSoundVolume()).toBe(0);
+    expect(playSound('click')).toBe(false);
   });
 
   it('persists mute preference and toggles cleanly', () => {
