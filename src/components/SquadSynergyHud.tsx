@@ -63,6 +63,29 @@ export function SquadSynergyHud({ game }: SquadSynergyHudProps) {
           </div>
         ))}
       </div>
+
+      <div className="synergy-vitals">
+        <div className="vital-meter">
+          <span>
+            주력 숙련도 <b>{game.mastery[game.main] ?? 0}</b>
+          </span>
+          <i>
+            <i style={{ width: `${game.mastery[game.main] ?? 0}%` }} />
+          </i>
+        </div>
+        <div className="vital-meter">
+          <span>
+            멘탈 <b>{game.morale}</b>
+          </span>
+          <i>
+            <i style={{ width: `${game.morale}%` }} />
+          </i>
+        </div>
+        <div className="vital-league">
+          <small>현재 리그</small>
+          <b>{game.careerLeague}</b>
+        </div>
+      </div>
     </section>
   );
 }

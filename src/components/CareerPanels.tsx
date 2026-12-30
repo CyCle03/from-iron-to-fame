@@ -16,7 +16,7 @@ import {
 } from '../engine/game';
 import { copyCareerShareText, saveCareerCard } from '../utils/careerCard';
 import { scoutOfferContext, starterSwapImpact } from '../engine/careerRules';
-import { evaluatePatchNotes } from '../engine/playerInsights';
+import { evaluatePatchNotes, evaluatePoolFlexibility } from '../engine/playerInsights';
 import { SaveControls } from './SaveControls';
 import { LeaderboardPanel } from './LeaderboardPanel';
 
@@ -27,6 +27,7 @@ type GamePanelProps = {
 
 export function ExperimentPoolPanel({ game, onChange }: GamePanelProps) {
   const patch = evaluatePatchNotes(game);
+  const poolFlexibility = evaluatePoolFlexibility(game);
   return (
     <section className="panel pool-panel">
       <div className="meta-banner patch-notes-card">
@@ -57,6 +58,11 @@ export function ExperimentPoolPanel({ game, onChange }: GamePanelProps) {
       <p>
         숙련도가 높은 실험체부터 선택합니다. KEL에서 각 실험체를 두 번 사용하면 다음 보조 픽으로 넘어갑니다.
       </p>
+      {poolFlexibility.status !== 'standard' && (
+        <p className={poolFlexibility.status === 'overloaded' ? 'form-error' : 'official-note'}>
+          <b>{poolFlexibility.label}</b> · {poolFlexibility.detail}
+        </p>
+      )}
       <div className="pool-grid">
         {game.experimentPool.map((name, index) => {
           const role = roleForExperiment(name);

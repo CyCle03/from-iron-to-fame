@@ -501,6 +501,25 @@ export function createSeasonMeta(season: number): SeasonMeta {
     description: strongRoles.join(' · ') + ' 역할의 대회 전력이 상승합니다.',
   };
 }
+const HYPERCARRY_FLEX_ROLES: Role[] = ['스킬 증폭 딜러', '원거리 딜러', '근거리 딜러'];
+const KEL_FLEX_POOL_ROLES = new Set<Role>(['스킬 증폭 딜러', '원거리 딜러', '근거리 딜러', '탱커']);
+
+export function hypercarryPoolCount(pool: string[]): number {
+  return pool.filter((name) => roleForExperiment(name) === '하이퍼캐리').length;
+}
+
+export function kelPoolFlexibilityModifier(g: Game): number {
+  const pool = g.experimentPool ?? [g.main];
+  const hcCount = hypercarryPoolCount(pool);
+  if (hcCount === 0) return 0;
+  if (hcCount >= 2) return -3.5;
+  const flexCount = pool.filter((name) => {
+    const role = roleForExperiment(name);
+    return Boolean(role && KEL_FLEX_POOL_ROLES.has(role));
+  }).length;
+  return flexCount >= 2 ? 2 : 0;
+}
+
 export function previewStartingStats(rank: Rank, background: Background): { stats: Stats; overall: number } {
   const base = 38 + ranks.indexOf(rank) * 5;
   const stats: Stats = {
@@ -585,7 +604,22 @@ export function createGame(
     fatigue: 10,
     starter: true,
   }));
-  const alternatives = roleExperiments[role].filter((name) => name !== main).slice(0, 2);
+  const alternatives =
+    role === '하이퍼캐리'
+      ? (() => {
+          const primaryFlex = HYPERCARRY_FLEX_ROLES[Math.floor(random() * HYPERCARRY_FLEX_ROLES.length)];
+          const remainingFlex = HYPERCARRY_FLEX_ROLES.filter((item) => item !== primaryFlex);
+          const secondaryRole: Role =
+            random() < 0.15
+              ? '탱커'
+              : (remainingFlex[Math.floor(random() * remainingFlex.length)] ?? '원거리 딜러');
+          const firstPick =
+            roleExperiments[primaryFlex][Math.floor(random() * roleExperiments[primaryFlex].length)];
+          const secondCandidates = roleExperiments[secondaryRole].filter((name) => name !== firstPick);
+          const secondPick = secondCandidates[Math.floor(random() * secondCandidates.length)];
+          return [firstPick, secondPick].filter(Boolean);
+        })()
+      : roleExperiments[role].filter((name) => name !== main).slice(0, 2);
   const experimentPool = [main, ...alternatives];
   const mastery = Object.fromEntries(
     experimentPool.map((name, index) => [name, index === 0 ? 28 : 18 - index * 4]),

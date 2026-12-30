@@ -58,6 +58,21 @@ describe('career engine', () => {
     expect(hasExperimentTag('이렘', '하이퍼캐리')).toBe(false);
     expect(hasExperimentTag('리오', '하이퍼캐리')).toBe(true);
     expect(hasExperimentTag('쇼이치', '하이퍼캐리')).toBe(true);
+
+    const hcCareer = createGame(
+      '캐리 신인',
+      '골드',
+      '일반 유저',
+      '하이퍼캐리',
+      '쇼이치',
+      ['physical', 'macro'],
+      createSeededRandom(7),
+    );
+    expect(hcCareer.experimentPool).toHaveLength(3);
+    expect(hcCareer.experimentPool[0]).toBe('쇼이치');
+    expect(hcCareer.experimentPool.slice(1).every((name) => roleForExperiment(name) !== '하이퍼캐리')).toBe(
+      true,
+    );
     expect(roleExperiments['원거리 딜러']).toContain('테오도르');
     expect(roleExperiments['탱커']).toEqual(expect.arrayContaining(['쇼우', '케네스', '세레스']));
     expect(roleExperiments['스킬 증폭 딜러']).toEqual(

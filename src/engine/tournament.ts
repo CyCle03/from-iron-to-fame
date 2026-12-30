@@ -1,4 +1,4 @@
-import { characters, roleForExperiment, type Game } from './game';
+import { characters, kelPoolFlexibilityModifier, roleForExperiment, type Game } from './game';
 import type { RandomSource } from './random';
 export type TournamentKind = 'masters' | 'kel' | 'superMasters';
 export type TournamentRound = {
@@ -44,6 +44,7 @@ const modifiers = (g: Game, pick: string, kind: TournamentKind = 'masters') => {
 };
 const power = (g: Game, pick: string, kind: TournamentKind = 'masters') => {
   const bonus = modifiers(g, pick, kind);
+  const kelFlexBonus = kind === 'kel' ? kelPoolFlexibilityModifier(g) : 0;
   return (
     (g.stats.physical +
       g.stats.combat +
@@ -55,7 +56,8 @@ const power = (g: Game, pick: string, kind: TournamentKind = 'masters') => {
     g.fatigue * 0.18 +
     bonus.meta +
     bonus.mastery +
-    bonus.roster
+    bonus.roster +
+    kelFlexBonus
   );
 };
 const checkpointCount = (round: number) =>

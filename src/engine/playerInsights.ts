@@ -1,5 +1,7 @@
 import {
   canReceiveHallHonor,
+  hypercarryPoolCount,
+  kelPoolFlexibilityModifier,
   roleExperiments,
   roleForExperiment,
   SEASON_CAMP_LIMIT,
@@ -59,6 +61,41 @@ export function evaluatePatchNotes(game: Game): PatchNotesSummary {
   };
 }
 
+export type PoolFlexibilitySummary = {
+  hypercarryCount: number;
+  status: 'balanced-flex' | 'overloaded' | 'standard';
+  label: string;
+  detail: string;
+};
+
+export function evaluatePoolFlexibility(game: Game): PoolFlexibilitySummary {
+  const hypercarryCount = hypercarryPoolCount(game.experimentPool);
+  const mod = kelPoolFlexibilityModifier(game);
+  if (hypercarryCount >= 2) {
+    return {
+      hypercarryCount,
+      status: 'overloaded',
+      label: `⚠ 하이퍼캐리 편중 (${hypercarryCount}/3)`,
+      detail:
+        'KEL에서는 하이퍼캐리 1명 + 스증·원거리·근거리(또는 탱커) 보조 픽으로 유연하게 구성해야 밴픽 견제를 피할 수 있습니다. (KEL 전력 -3.5)',
+    };
+  }
+  if (hypercarryCount === 1 && mod > 0) {
+    return {
+      hypercarryCount,
+      status: 'balanced-flex',
+      label: '✓ KEL 유연 풀 (하이퍼캐리 1 + 비하이퍼캐리 2)',
+      detail: '하이퍼캐리 원툴을 피해 스증·원거리·근거리·탱커 보조 픽을 갖춘 균형 풀입니다. (KEL 전력 +2)',
+    };
+  }
+  return {
+    hypercarryCount,
+    status: 'standard',
+    label: '표준 실험체 풀',
+    detail: '메타와 조합에 맞춰 보조 실험체를 유연하게 조정할 수 있습니다.',
+  };
+}
+
 export type ActionNeededTarget = '대시보드' | '팀·로스터' | '성장·상점' | '기록·명전';
 
 export type ActionNeededItem = {
@@ -103,6 +140,15 @@ export function collectActionNeeded(game: Game): ActionNeededItem[] {
       id: 'hof-ready',
       label: '명예의 전당 심사 가능',
       targetTab: '기록·명전',
+      urgent: true,
+    });
+  }
+
+  if (game.careerLeague === 'KEL' && hypercarryPoolCount(game.experimentPool) >= 2) {
+    items.push({
+      id: 'hypercarry-pool-overload',
+      label: '하이퍼캐리 풀 편중 · 보조 픽 조정',
+      targetTab: '팀·로스터',
       urgent: true,
     });
   }

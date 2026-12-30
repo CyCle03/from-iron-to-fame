@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from './game';
-import { collectActionNeeded, evaluatePatchNotes, leagueBenchmarkStat, statGrade } from './playerInsights';
+import {
+  collectActionNeeded,
+  evaluatePatchNotes,
+  evaluatePoolFlexibility,
+  leagueBenchmarkStat,
+  statGrade,
+} from './playerInsights';
 
 describe('playerInsights', () => {
   it('assigns S-D grades and league benchmarks consistently', () => {
@@ -53,5 +59,23 @@ describe('playerInsights', () => {
       'scout-offers',
       'camp-available',
     ]);
+  });
+
+  it('flags overloaded hypercarry pools in KEL and rewards 1 hypercarry + 2 flex picks', () => {
+    const base = createGame('캐리 프로', '이터니티', '일반 유저', '하이퍼캐리', '쇼이치');
+    const flexPool = evaluatePoolFlexibility({
+      ...base,
+      careerLeague: 'KEL',
+      experimentPool: ['쇼이치', '헤이즈', '아야'],
+    });
+    expect(flexPool.status).toBe('balanced-flex');
+
+    const overloadedGame = {
+      ...base,
+      careerLeague: 'KEL' as const,
+      experimentPool: ['쇼이치', '이바', '타지아'],
+    };
+    expect(evaluatePoolFlexibility(overloadedGame).status).toBe('overloaded');
+    expect(collectActionNeeded(overloadedGame).map((item) => item.id)).toContain('hypercarry-pool-overload');
   });
 });

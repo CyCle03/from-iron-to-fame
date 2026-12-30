@@ -1,5 +1,4 @@
 import type { Game } from '../engine/game';
-import { saveCareerCard } from '../utils/careerCard';
 import { RankSnapshot } from './RankSnapshot';
 
 export function RankRecords({ game }: { game: Game }) {
@@ -40,14 +39,6 @@ export function RankRecords({ game }: { game: Game }) {
           </table>
         </div>
       )}
-      <div className="card-export">
-        <div>
-          <p className="eyebrow">CAREER CARD</p>
-          <b>내 선수의 커리어를 PNG로 저장하세요</b>
-          <small>역할·주력 실험체·랭크·숙련도·주요 기록을 한 장에 담습니다.</small>
-        </div>
-        <button onClick={() => saveCareerCard(game)}>커리어 카드 저장</button>
-      </div>
       <h2>대회 성적</h2>
       {game.competitionHistory.length ? (
         <div className="competition-list">
