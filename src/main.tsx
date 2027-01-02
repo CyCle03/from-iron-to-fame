@@ -34,6 +34,7 @@ import { useElcherlabAuth } from './hooks/useElcherlabAuth';
 import { careerAchievements, type CareerAchievement } from './application/careerAchievements';
 import { AchievementSequence } from './components/AchievementSequence';
 import { SquadSynergyHud } from './components/SquadSynergyHud';
+import { ExperimentPoolOverview } from './components/ExperimentPoolOverview';
 import { LeaderboardPanel } from './components/LeaderboardPanel';
 import { MilestoneShelf } from './components/MilestoneShelf';
 import './style.css';
@@ -344,6 +345,10 @@ function App() {
             </div>
           </section>
           <SquadSynergyHud game={game} onGoTeam={() => navigateToSection('팀·로스터')} />
+          <ExperimentPoolOverview
+            game={game}
+            onManagePool={() => navigateToSection('팀·로스터', 'experiment-pool')}
+          />
           <RankSnapshot matches={game.matches} title="최근 20경기" compact />
           <details
             className="panel dashboard-details"

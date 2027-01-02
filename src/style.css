@@ -5068,3 +5068,120 @@ input[type='file'][hidden] {
     max-width: 100%;
   }
 }
+
+/* Dashboard Experiment Pool Overview */
+.pool-overview {
+  display: grid;
+  gap: 14px;
+}
+.pool-overview-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pool-overview-head h2 {
+  margin: 2px 0 0;
+}
+.pool-overview-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pool-role-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text);
+  background: rgb(174 185 220 / 12%);
+  border: 1px solid var(--color-border);
+}
+.pool-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.pool-slot {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: #11182d;
+  border: 1px solid var(--color-border);
+}
+.pool-slot.is-main {
+  border-color: rgb(244 189 85 / 45%);
+}
+.pool-slot-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.pool-slot-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.pool-slot-info b {
+  font-size: 15px;
+  color: var(--color-text);
+}
+.pool-slot-info > small {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.pool-slot-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.slot-kind {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+.slot-kind.main {
+  color: var(--color-accent);
+}
+.pool-mastery-bar {
+  display: grid;
+  gap: 5px;
+}
+.pool-mastery-bar span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12px;
+}
+.pool-mastery-bar small {
+  color: var(--color-muted);
+}
+.pool-mastery-bar b {
+  color: var(--color-text);
+}
+.pool-mastery-bar > i {
+  display: block;
+  height: 7px;
+  border-radius: 999px;
+  background: rgb(174 185 220 / 16%);
+  overflow: hidden;
+}
+.pool-mastery-bar > i > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f4bd55, #7ee8be);
+}
+.pool-mastery-bar.compact {
+  margin: 4px 0 2px;
+}
+@media (max-width: 720px) {
+  .pool-overview-grid {
+    grid-template-columns: 1fr;
+  }
+}

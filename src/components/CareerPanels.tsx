@@ -75,6 +75,16 @@ export function ExperimentPoolPanel({ game, onChange }: GamePanelProps) {
               <span>
                 {role} · 숙련도 {game.mastery[name] ?? 0}
               </span>
+              <div className="pool-mastery-bar compact">
+                <i
+                  role="progressbar"
+                  aria-valuenow={game.mastery[name] ?? 0}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <i style={{ width: `${game.mastery[name] ?? 0}%` }} />
+                </i>
+              </div>
               <em>{receivesMetaBonus ? '메타 적합 +5' : '메타 보정 없음'}</em>
               {index > 0 && (
                 <select
