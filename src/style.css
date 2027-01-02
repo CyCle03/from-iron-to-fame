@@ -5185,3 +5185,362 @@ input[type='file'][hidden] {
     grid-template-columns: 1fr;
   }
 }
+
+/* Smooth page, wizard, season simulation, and tryout transitions */
+@keyframes stageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes simFill {
+  from {
+    width: 6%;
+  }
+  to {
+    width: 100%;
+  }
+}
+@keyframes evalPulse {
+  0%,
+  100% {
+    border-color: rgb(244 189 85 / 45%);
+  }
+  50% {
+    border-color: rgb(126 232 190 / 75%);
+  }
+}
+.tab-stage {
+  animation: stageEnter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wizard-step-stage {
+  animation: stageEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.recap-modal,
+.achievement-modal,
+.save-modal {
+  animation: modalPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.stat > i > i,
+.vital-meter > i > i,
+.pool-mastery-bar > i > i,
+.goal-progress-item > i > i {
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.recruit-card.is-evaluating {
+  animation: evalPulse 0.45s ease-in-out infinite;
+}
+.season-sim-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(8 12 24 / 64%);
+  backdrop-filter: blur(4px);
+  animation: stageEnter 0.18s ease-out both;
+}
+.season-sim-card {
+  width: min(380px, 100%);
+  display: grid;
+  gap: 10px;
+  padding: 20px 22px;
+  border-radius: var(--radius-md);
+  background: #11182d;
+  border: 1px solid rgb(244 189 85 / 48%);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 45%);
+}
+.season-sim-card strong {
+  font-size: 16px;
+  color: var(--color-text);
+}
+.season-sim-bar {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(174 185 220 / 16%);
+  overflow: hidden;
+}
+.season-sim-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f4bd55, #7ee8be);
+  animation: simFill 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-stage,
+  .wizard-step-stage,
+  .recap-modal,
+  .achievement-modal,
+  .save-modal,
+  .recruit-card.is-evaluating,
+  .season-sim-overlay,
+  .season-sim-bar > i {
+    animation: none;
+  }
+  .stat > i > i,
+  .vital-meter > i > i,
+  .pool-mastery-bar > i > i,
+  .goal-progress-item > i > i {
+    transition: none;
+  }
+}
+
+/* Theme presets (lumia default, emerald, crimson, light) */
+:root {
+  --color-surface-inset: #11182d;
+}
+:root[data-theme='emerald'] {
+  --color-bg: #071413;
+  --color-surface: #0f2422;
+  --color-surface-raised: #173430;
+  --color-surface-inset: #0b1c1a;
+  --color-border: #214a44;
+  --color-text: #eafbf6;
+  --color-muted: #9bc8be;
+  --color-primary: #34d399;
+  --color-accent: #5de2b5;
+  --focus-ring: 0 0 0 3px rgb(93 226 181 / 35%);
+}
+:root[data-theme='crimson'] {
+  --color-bg: #160b12;
+  --color-surface: #23121c;
+  --color-surface-raised: #331a29;
+  --color-surface-inset: #1b0e16;
+  --color-border: #4c273d;
+  --color-text: #fff0f5;
+  --color-muted: #d2a8bc;
+  --color-primary: #ff6b6b;
+  --color-accent: #ffb86c;
+  --focus-ring: 0 0 0 3px rgb(255 184 108 / 35%);
+}
+:root[data-theme='light'] {
+  --color-bg: #eef3fb;
+  --color-surface: #ffffff;
+  --color-surface-raised: #e6eef9;
+  --color-surface-inset: #f4f7fc;
+  --color-border: #cbd7ea;
+  --color-text: #142038;
+  --color-muted: #4b5d7e;
+  --color-primary: #d94e34;
+  --color-accent: #b9770e;
+  --color-success: #168a5c;
+  --focus-ring: 0 0 0 3px rgb(185 119 14 / 28%);
+}
+:root[data-theme='emerald'] .wizard-summary,
+:root[data-theme='emerald'] .ovr-preview,
+:root[data-theme='emerald'] .focus-recommend-box,
+:root[data-theme='emerald'] .stat-guide-panel,
+:root[data-theme='emerald'] .pool-slot,
+:root[data-theme='emerald'] .recruit-card,
+:root[data-theme='emerald'] .competition-roadmap li,
+:root[data-theme='emerald'] .solo-squad-notice,
+:root[data-theme='emerald'] .season-sim-card,
+:root[data-theme='crimson'] .wizard-summary,
+:root[data-theme='crimson'] .ovr-preview,
+:root[data-theme='crimson'] .focus-recommend-box,
+:root[data-theme='crimson'] .stat-guide-panel,
+:root[data-theme='crimson'] .pool-slot,
+:root[data-theme='crimson'] .recruit-card,
+:root[data-theme='crimson'] .competition-roadmap li,
+:root[data-theme='crimson'] .solo-squad-notice,
+:root[data-theme='crimson'] .season-sim-card,
+:root[data-theme='light'] .wizard-summary,
+:root[data-theme='light'] .ovr-preview,
+:root[data-theme='light'] .focus-recommend-box,
+:root[data-theme='light'] .stat-guide-panel,
+:root[data-theme='light'] .pool-slot,
+:root[data-theme='light'] .recruit-card,
+:root[data-theme='light'] .competition-roadmap li,
+:root[data-theme='light'] .solo-squad-notice,
+:root[data-theme='light'] .season-sim-card,
+:root[data-theme='light'] .save-modal {
+  background: var(--color-surface-inset);
+}
+:root[data-theme='light'] .eyebrow {
+  color: var(--color-accent);
+}
+:root[data-theme='light'] .lead,
+:root[data-theme='light'] .wizard-summary small {
+  color: var(--color-muted);
+}
+:root[data-theme='light'] .wizard-summary b {
+  color: var(--color-accent);
+}
+:root[data-theme='light'] .wizard-actions button,
+:root[data-theme='light'] .save-modal button,
+:root[data-theme='light'] .save-menu > div button {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+:root[data-theme='light'] .wizard-actions .primary,
+:root[data-theme='light'] .save-modal .primary,
+:root[data-theme='light'] .quick-start-bar .primary {
+  background: var(--color-primary);
+  color: #ffffff;
+  border-color: transparent;
+}
+:root[data-theme='light'] .buff-list .buff-up,
+:root[data-theme='light'] .focus-recommend-status.is-applied,
+:root[data-theme='light'] .stat-tag-role,
+:root[data-theme='light'] .recruit-chance b {
+  color: #0f7650;
+}
+:root[data-theme='light'] .buff-list .buff-down {
+  color: #c0392b;
+}
+:root[data-theme='light'] .app-navigation,
+:root[data-theme='light'] .save-menu > div {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+:root[data-theme='light'] .navigation-tabs button,
+:root[data-theme='light'] .save-menu summary,
+:root[data-theme='light'] .backgrounds button,
+:root[data-theme='light'] .roles button,
+:root[data-theme='light'] .create input,
+:root[data-theme='light'] .create select,
+:root[data-theme='light'] .feedback-modal input,
+:root[data-theme='light'] .feedback-modal textarea {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+/* Theme switcher */
+.theme-switcher {
+  display: grid;
+  gap: 8px;
+  padding: 6px 0;
+}
+.theme-switcher-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+.theme-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.theme-switcher.is-compact .theme-swatch-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.theme-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+.theme-swatch.active {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+.swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid var(--color-accent);
+  flex: 0 0 auto;
+}
+.create-theme-bar {
+  margin-top: 16px;
+}
+
+/* Feedback modal */
+.feedback-modal {
+  display: grid;
+  gap: 12px;
+}
+.feedback-lead {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.feedback-categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.feedback-categories button {
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.feedback-categories button.selected {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.feedback-field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+.feedback-field input,
+.feedback-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-inset);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+.feedback-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.feedback-checkbox input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+.feedback-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.feedback-actions button {
+  flex: 1 1 160px;
+  min-height: 46px;
+  border-radius: 9px;
+  font-weight: 800;
+}

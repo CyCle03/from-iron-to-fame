@@ -11,6 +11,8 @@ import {
 } from '../adapters/soundEngine';
 import { SaveControls } from './SaveControls';
 import { AuthControls, type AuthControlsProps } from './AuthControls';
+import { FeedbackModal } from './FeedbackModal';
+import { ThemeSwitcher } from './ThemeSwitcher';
 import { useToast } from './ToastProvider';
 
 type AppNavigationProps = {
@@ -142,7 +144,9 @@ export function AppNavigation({
               )}
             </div>
           )}
+          <ThemeSwitcher />
           <div onClick={closeMenu}>
+            <FeedbackModal game={game} />
             {auth && <AuthControls {...auth} />}
             <SaveControls game={game} onImport={onImport} onReset={onReset} onRetire={onRetire} />
           </div>

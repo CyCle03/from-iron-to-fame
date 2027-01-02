@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { rankEntryFee, rankLabel, nextRankStep, type Action, seasonInfo, retireCareer } from './engine/game';
 import { rankFor } from './engine/rank';
@@ -12,6 +12,7 @@ import { collectActionNeeded, leagueBenchmarkStat, statGrade } from './engine/pl
 import { generateEsportsNews } from './engine/esportsNews';
 import { advanceCareerSeason, type SeasonAdvanceResult } from './application/advanceCareerSeason';
 import { playSound } from './adapters/soundEngine';
+import { applyTheme, loadSavedTheme } from './adapters/themeStorage';
 import { getRankAsset } from './adapters/assetRegistry';
 import { CareerArchivePanel, ExperimentPoolPanel, RetiredCareer } from './components/CareerPanels';
 import { HallOfFamePanel } from './components/HallOfFamePanel';
@@ -28,7 +29,8 @@ import { SeasonTurningPoint } from './components/SeasonTurningPoint';
 import { TeamHub } from './components/TeamHub';
 import { ToastProvider, useToast } from './components/ToastProvider';
 import { TierEmblem } from './components/GameBadges';
-import { NAVIGATION_TABS, STAT_LABELS, type AppView } from './constants/ui';
+import { NAVIGATION_TABS, SEASON_ACTIONS, STAT_LABELS, type AppView } from './constants/ui';
+import { shouldReduceMotion } from './utils/motion';
 import { useCareerGame } from './hooks/useCareerGame';
 import { useElcherlabAuth } from './hooks/useElcherlabAuth';
 import { careerAchievements, type CareerAchievement } from './application/careerAchievements';
@@ -68,6 +70,14 @@ function App() {
   const [showSeasonRecap, setShowSeasonRecap] = useState(false);
   const [achievements, setAchievements] = useState<CareerAchievement[]>([]);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [simulatingAction, setSimulatingAction] = useState<Action | null>(null);
+  const simTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (simTimerRef.current !== null) window.clearTimeout(simTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!game || game.retired) return;
@@ -128,21 +138,35 @@ function App() {
     );
   if (!game) return <CreateCareer onCreate={setGame} auth={authProps} />;
   const playWeek = (action: Action) => {
-    const advanced = advanceCareerSeason(game, action);
-    const gained = careerAchievements(game, advanced.game);
-    setAchievements(gained);
-    if (gained.some((item) => item.title.includes('우승'))) playSound('trophy');
-    else if (rankFor(advanced.game.rp) !== rankFor(game.rp) && advanced.game.rp > game.rp)
-      playSound('rankUp');
-    else playSound('seasonComplete');
-    setResult(advanced.tournamentResult);
-    setReport(advanced.report);
-    notify(advanced.report);
-    setGame(advanced.game);
-    setShowSeasonRecap(true);
-    setSeasonStep(0);
-    setPlannedAction(advanced.game.lastSeasonPlan);
-    setTab('대시보드');
+    if (simulatingAction) return;
+    const commitSeason = () => {
+      const advanced = advanceCareerSeason(game, action);
+      const gained = careerAchievements(game, advanced.game);
+      setAchievements(gained);
+      if (gained.some((item) => item.title.includes('우승'))) playSound('trophy');
+      else if (rankFor(advanced.game.rp) !== rankFor(game.rp) && advanced.game.rp > game.rp)
+        playSound('rankUp');
+      else playSound('seasonComplete');
+      setResult(advanced.tournamentResult);
+      setReport(advanced.report);
+      notify(advanced.report);
+      setGame(advanced.game);
+      setShowSeasonRecap(true);
+      setSeasonStep(0);
+      setPlannedAction(advanced.game.lastSeasonPlan);
+      setTab('대시보드');
+    };
+    if (shouldReduceMotion()) {
+      commitSeason();
+      return;
+    }
+    playSound('click');
+    setSimulatingAction(action);
+    simTimerRef.current = window.setTimeout(() => {
+      simTimerRef.current = null;
+      setSimulatingAction(null);
+      commitSeason();
+    }, 520);
   };
   const benchmark = leagueBenchmarkStat(game.careerLeague);
   const stat = (label: string, value: number) => {
@@ -251,174 +275,192 @@ function App() {
           ))}
         </div>
       )}
-      {tab === '대시보드' && (
-        <>
-          <section className="career-track">
-            <div>
-              <p className="eyebrow">CAREER PATH</p>
-              <h2>광물에서 명전까지</h2>
-            </div>
-            <div className="milestones">
-              <span className="done">랭크 입문</span>
-              <span
-                className={seasonQualificationRp(game) >= CAREER_REQUIREMENTS.communityCupRp ? 'done' : ''}
-              >
-                최상위 랭커
-              </span>
-              <span className={game.careerLeague === '마스터즈' || game.careerLeague === 'KEL' ? 'done' : ''}>
-                마스터즈
-              </span>
-              <span className={game.careerLeague === 'KEL' ? 'done' : ''}>KEL</span>
-              <span className={game.hallOfFame ? 'done' : ''}>명예의 전당</span>
-            </div>
-          </section>
-          <section className="next-goal-hero">
-            <div>
-              <p className="eyebrow">NEXT CAREER MOMENT</p>
-              <h2>{nextGoal.title}</h2>
-              <p>{nextGoal.detail}</p>
-              {nextGoal.progress.length > 0 && (
-                <div className="goal-progress-list">
-                  {nextGoal.progress.map((item) => (
-                    <div key={item.label} className="goal-progress-item">
-                      <span>
-                        <small>{item.label}</small>
-                        <b>
-                          {item.current.toLocaleString()} / {item.target.toLocaleString()}
-                          {item.unit}
-                        </b>
-                      </span>
-                      <i
-                        role="progressbar"
-                        aria-valuenow={item.percent}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                      >
-                        <i style={{ width: `${item.percent}%` }} />
-                      </i>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-            <button
-              onClick={() => {
-                if (nextGoal.actionTab) {
-                  navigateToSection(
-                    nextGoal.actionTab,
-                    nextGoal.actionTab === '팀·로스터' ? 'contract-panel' : undefined,
-                  );
-                } else {
-                  setSeasonStep(0);
-                }
-              }}
-            >
-              {nextGoal.actionLabel ?? '이번 시즌으로 도전하기'}
-            </button>
-          </section>
-          <SeasonPlanner
-            game={game}
-            step={seasonStep}
-            selected={plannedAction ?? game.lastSeasonPlan}
-            onStepChange={(nextStep) => {
-              if (nextStep === 0) setPlannedAction(null);
-              setSeasonStep(nextStep);
-            }}
-            onSelect={setPlannedAction}
-            onRun={playWeek}
-          />
-          <SeasonTurningPoint game={game} onChange={applyGameChange} />
-          <SeasonReport game={game} />
-          <section className="panel esports-wire" aria-labelledby="esports-wire-title">
-            <div className="esports-wire-head">
-              <p className="eyebrow">LUMIA ESPORTS WIRE</p>
-              <h2 id="esports-wire-title">루미아 e스포츠 속보</h2>
-            </div>
-            <div className="wire-grid">
-              {newsItems.map((item) => (
-                <article key={item.id} className={`wire-card tone-${item.tone}`}>
-                  <span className="wire-tag">{item.tag}</span>
-                  <h3>{item.headline}</h3>
-                  <p>{item.detail}</p>
-                </article>
-              ))}
-            </div>
-          </section>
-          <SquadSynergyHud game={game} onGoTeam={() => navigateToSection('팀·로스터')} />
-          <ExperimentPoolOverview
-            game={game}
-            onManagePool={() => navigateToSection('팀·로스터', 'experiment-pool')}
-          />
-          <RankSnapshot matches={game.matches} title="최근 20경기" compact />
-          <details
-            className="panel dashboard-details"
-            open={detailsOpen}
-            onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
-          >
-            <summary>
-              <div>
-                <p className="eyebrow">PLAYER DETAILS</p>
-                <b>
-                  {game.main} · 평균 능력치{' '}
-                  {Math.round(
-                    Object.values(game.stats).reduce((sum, v) => sum + v, 0) /
-                      Object.values(game.stats).length,
-                  )}{' '}
-                  · 성장 중점 {(game.trainingFocus ?? []).map((x) => STAT_LABELS[x]).join('·')}
-                </b>
-              </div>
-              <span>{detailsOpen ? '세부 능력치 접기' : '세부 능력치 펼치기'}</span>
-            </summary>
-            <div className="dashboard-details-body">
-              <p className="official-note">{game.seasonEvent}</p>
-              <div>
-                <h3>
-                  핵심 능력치{' '}
-                  <small className="benchmark-note">
-                    {game.careerLeague} 기준 {benchmark}
-                  </small>
-                </h3>
-                <div className="stats">
-                  {stat('피지컬', game.stats.physical)}
-                  {stat('교전', game.stats.combat)}
-                  {stat('운영', game.stats.macro)}
-                  {stat('판단', game.stats.judgement)}
-                  {stat('팀워크', game.stats.teamwork)}
-                  {stat('멘탈', game.stats.mental)}
-                  {stat('집중력', game.stats.focus)}
-                  {stat('적응력', game.stats.adaptability)}
-                </div>
-              </div>
-            </div>
-          </details>
-        </>
-      )}
-      {tab === '시즌·대회' &&
-        (competitionsUnlocked ? (
+      <div key={tab} className="tab-stage">
+        {tab === '대시보드' && (
           <>
-            <SeasonCenter game={game} />
-            <TournamentView game={game} result={result} onChange={applyGameChange} />
+            <section className="career-track">
+              <div>
+                <p className="eyebrow">CAREER PATH</p>
+                <h2>광물에서 명전까지</h2>
+              </div>
+              <div className="milestones">
+                <span className="done">랭크 입문</span>
+                <span
+                  className={seasonQualificationRp(game) >= CAREER_REQUIREMENTS.communityCupRp ? 'done' : ''}
+                >
+                  최상위 랭커
+                </span>
+                <span
+                  className={game.careerLeague === '마스터즈' || game.careerLeague === 'KEL' ? 'done' : ''}
+                >
+                  마스터즈
+                </span>
+                <span className={game.careerLeague === 'KEL' ? 'done' : ''}>KEL</span>
+                <span className={game.hallOfFame ? 'done' : ''}>명예의 전당</span>
+              </div>
+            </section>
+            <section className="next-goal-hero">
+              <div>
+                <p className="eyebrow">NEXT CAREER MOMENT</p>
+                <h2>{nextGoal.title}</h2>
+                <p>{nextGoal.detail}</p>
+                {nextGoal.progress.length > 0 && (
+                  <div className="goal-progress-list">
+                    {nextGoal.progress.map((item) => (
+                      <div key={item.label} className="goal-progress-item">
+                        <span>
+                          <small>{item.label}</small>
+                          <b>
+                            {item.current.toLocaleString()} / {item.target.toLocaleString()}
+                            {item.unit}
+                          </b>
+                        </span>
+                        <i
+                          role="progressbar"
+                          aria-valuenow={item.percent}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                        >
+                          <i style={{ width: `${item.percent}%` }} />
+                        </i>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <button
+                onClick={() => {
+                  if (nextGoal.actionTab) {
+                    navigateToSection(
+                      nextGoal.actionTab,
+                      nextGoal.actionTab === '팀·로스터' ? 'contract-panel' : undefined,
+                    );
+                  } else {
+                    setSeasonStep(0);
+                  }
+                }}
+              >
+                {nextGoal.actionLabel ?? '이번 시즌으로 도전하기'}
+              </button>
+            </section>
+            <SeasonPlanner
+              game={game}
+              step={seasonStep}
+              selected={plannedAction ?? game.lastSeasonPlan}
+              onStepChange={(nextStep) => {
+                if (nextStep === 0) setPlannedAction(null);
+                setSeasonStep(nextStep);
+              }}
+              onSelect={setPlannedAction}
+              onRun={playWeek}
+            />
+            <SeasonTurningPoint game={game} onChange={applyGameChange} />
+            <SeasonReport game={game} />
+            <section className="panel esports-wire" aria-labelledby="esports-wire-title">
+              <div className="esports-wire-head">
+                <p className="eyebrow">LUMIA ESPORTS WIRE</p>
+                <h2 id="esports-wire-title">루미아 e스포츠 속보</h2>
+              </div>
+              <div className="wire-grid">
+                {newsItems.map((item) => (
+                  <article key={item.id} className={`wire-card tone-${item.tone}`}>
+                    <span className="wire-tag">{item.tag}</span>
+                    <h3>{item.headline}</h3>
+                    <p>{item.detail}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+            <SquadSynergyHud game={game} onGoTeam={() => navigateToSection('팀·로스터')} />
+            <ExperimentPoolOverview
+              game={game}
+              onManagePool={() => navigateToSection('팀·로스터', 'experiment-pool')}
+            />
+            <RankSnapshot matches={game.matches} title="최근 20경기" compact />
+            <details
+              className="panel dashboard-details"
+              open={detailsOpen}
+              onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
+            >
+              <summary>
+                <div>
+                  <p className="eyebrow">PLAYER DETAILS</p>
+                  <b>
+                    {game.main} · 평균 능력치{' '}
+                    {Math.round(
+                      Object.values(game.stats).reduce((sum, v) => sum + v, 0) /
+                        Object.values(game.stats).length,
+                    )}{' '}
+                    · 성장 중점 {(game.trainingFocus ?? []).map((x) => STAT_LABELS[x]).join('·')}
+                  </b>
+                </div>
+                <span>{detailsOpen ? '세부 능력치 접기' : '세부 능력치 펼치기'}</span>
+              </summary>
+              <div className="dashboard-details-body">
+                <p className="official-note">{game.seasonEvent}</p>
+                <div>
+                  <h3>
+                    핵심 능력치{' '}
+                    <small className="benchmark-note">
+                      {game.careerLeague} 기준 {benchmark}
+                    </small>
+                  </h3>
+                  <div className="stats">
+                    {stat('피지컬', game.stats.physical)}
+                    {stat('교전', game.stats.combat)}
+                    {stat('운영', game.stats.macro)}
+                    {stat('판단', game.stats.judgement)}
+                    {stat('팀워크', game.stats.teamwork)}
+                    {stat('멘탈', game.stats.mental)}
+                    {stat('집중력', game.stats.focus)}
+                    {stat('적응력', game.stats.adaptability)}
+                  </div>
+                </div>
+              </div>
+            </details>
           </>
-        ) : (
-          <CompetitionLockedView game={game} onGoDashboard={() => setTab('대시보드')} />
-        ))}
-      {tab === '팀·로스터' && (
-        <>
-          <TeamHub game={game} onChange={applyGameChange} />
-          <ExperimentPoolPanel game={game} onChange={applyGameChange} />
-        </>
+        )}
+        {tab === '시즌·대회' &&
+          (competitionsUnlocked ? (
+            <>
+              <SeasonCenter game={game} />
+              <TournamentView game={game} result={result} onChange={applyGameChange} />
+            </>
+          ) : (
+            <CompetitionLockedView game={game} onGoDashboard={() => setTab('대시보드')} />
+          ))}
+        {tab === '팀·로스터' && (
+          <>
+            <TeamHub game={game} onChange={applyGameChange} />
+            <ExperimentPoolPanel game={game} onChange={applyGameChange} />
+          </>
+        )}
+        {tab === '성장·상점' && <EquipmentShop game={game} onChange={applyGameChange} />}
+        {tab === '기록·명전' && (
+          <>
+            <RankRecords game={game} />
+            <MilestoneShelf game={game} />
+            <HallOfFamePanel game={game} onChange={applyGameChange} />
+            <CareerArchivePanel game={game} onChange={applyGameChange} />
+            <LeaderboardPanel game={game} session={auth.session} />
+          </>
+        )}
+        {tab === '게임 안내' && <GameGuide />}
+      </div>
+      {simulatingAction && (
+        <div className="season-sim-overlay" role="status" aria-live="polite">
+          <div className="season-sim-card">
+            <p className="eyebrow">SEASON {seasonInfo(game.season).number} IN PROGRESS</p>
+            <strong>
+              {SEASON_ACTIONS.find((option) => option.id === simulatingAction)?.title ?? '시즌'} · 12주 진행
+              중...
+            </strong>
+            <i className="season-sim-bar">
+              <i />
+            </i>
+          </div>
+        </div>
       )}
-      {tab === '성장·상점' && <EquipmentShop game={game} onChange={applyGameChange} />}
-      {tab === '기록·명전' && (
-        <>
-          <RankRecords game={game} />
-          <MilestoneShelf game={game} />
-          <HallOfFamePanel game={game} onChange={applyGameChange} />
-          <CareerArchivePanel game={game} onChange={applyGameChange} />
-          <LeaderboardPanel game={game} session={auth.session} />
-        </>
-      )}
-      {tab === '게임 안내' && <GameGuide />}
       {achievements.length > 0 && (
         <AchievementSequence events={achievements} onClose={() => setAchievements([])} />
       )}
@@ -430,6 +472,7 @@ function App() {
     </main>
   );
 }
+applyTheme(loadSavedTheme());
 createRoot(document.getElementById('root')!).render(
   <ToastProvider>
     <App />

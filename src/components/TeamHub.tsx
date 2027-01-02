@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Game } from '../engine/game';
 import { hasUnlockedCompetitions, seasonQualificationRp } from '../engine/careerRules';
 import { generateTeamCandidates, tryJoinTeamCandidate, type TeamCandidate } from '../engine/teamRecruitment';
 import { playSound } from '../adapters/soundEngine';
+import { shouldReduceMotion } from '../utils/motion';
 import { ContractPanel, RosterPanel } from './CareerPanels';
 import { RoleIcon } from './GameBadges';
 
@@ -11,6 +12,14 @@ type TeamHubProps = { game: Game; onChange: (game: Game) => void };
 export function TeamHub({ game, onChange }: TeamHubProps) {
   const [candidates, setCandidates] = useState<TeamCandidate[]>(() => generateTeamCandidates(game));
   const [triedIds, setTriedIds] = useState<string[]>([]);
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
   const competitionsUnlocked = hasUnlockedCompetitions(game);
   const qualificationRp = seasonQualificationRp(game);
   const avgStat = Math.round(
@@ -28,11 +37,25 @@ export function TeamHub({ game, onChange }: TeamHubProps) {
   };
 
   const applyToCandidate = (candidate: TeamCandidate) => {
-    const attempt = tryJoinTeamCandidate(game, candidate);
-    if (!attempt.accepted) {
-      setTriedIds((prev) => [...prev, candidate.id]);
+    if (pendingId) return;
+    const commit = () => {
+      const attempt = tryJoinTeamCandidate(game, candidate);
+      if (!attempt.accepted) {
+        setTriedIds((prev) => [...prev, candidate.id]);
+      }
+      onChange(attempt.game);
+    };
+    if (shouldReduceMotion()) {
+      commit();
+      return;
     }
-    onChange(attempt.game);
+    playSound('click');
+    setPendingId(candidate.id);
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      setPendingId(null);
+      commit();
+    }, 450);
   };
 
   return (
@@ -93,9 +116,13 @@ export function TeamHub({ game, onChange }: TeamHubProps) {
           <div className="recruit-grid">
             {candidates.map((candidate) => {
               const tried = triedIds.includes(candidate.id);
+              const evaluating = pendingId === candidate.id;
               const candidateStarters = candidate.members.filter((member) => member.starter);
               return (
-                <article key={candidate.id} className="recruit-card">
+                <article
+                  key={candidate.id}
+                  className={evaluating ? 'recruit-card is-evaluating' : 'recruit-card'}
+                >
                   <div className="recruit-card-top">
                     <div>
                       <span className="recruit-tier">{candidate.tier}</span>
@@ -133,10 +160,10 @@ export function TeamHub({ game, onChange }: TeamHubProps) {
                   <button
                     type="button"
                     className="primary"
-                    disabled={tried}
+                    disabled={tried || pendingId !== null}
                     onClick={() => applyToCandidate(candidate)}
                   >
-                    {tried ? '지원 완료 (탈락)' : '트라이아웃 지원'}
+                    {evaluating ? '트라이아웃 심사 중...' : tried ? '지원 완료 (탈락)' : '트라이아웃 지원'}
                   </button>
                 </article>
               );

@@ -96,6 +96,7 @@ flowchart TB
 - `src/components/*`: 정책을 계산하지 않고 상태와 유스케이스 결과를 표현한다.
 - `src/adapters/assetRegistry.ts`: 실험체 포트레이트·티어 아이콘 URL 매핑 레지스트리(미등록 시 역할군 포인트 컬러 모노그램·기하학 티어 엠블럼 SVG 폴백).
 - `src/adapters/soundEngine.ts`: 외부 오디오 에셋 의존성 없는 순수 Web Audio API 효과음 신스 엔진과 음소거 설정 저장(샌드박스 iframe 안전 폴백).
+- `src/adapters/themeStorage.ts`: 4종 배경 테마(`lumia`, `emerald`, `crimson`, `light`) 적용과 `localStorage`(`iron-to-fame-theme-v1`) 저장을 담당한다(샌드박스 안전 폴백).
 - `src/adapters/leaderboard.ts`: 로컬 명예의 전당 랭킹 저장 및 향후 계정 로그인 기반 원격 리더보드 계약(`LeaderboardAdapter`).
 - `src/engine/esportsNews.ts`: 현재 커리어·패치 메타·이적 시장·대회 기록으로 루미아 e스포츠 속보 와이어를 생성하는 순수 선택자.
 - `src/engine/milestones.ts`: 기존 커리어 상태에서 16종 영구 업적·트로피 달성률과 진행 텍스트를 계산하는 순수 선택자(저장 스키마 7 호환).
