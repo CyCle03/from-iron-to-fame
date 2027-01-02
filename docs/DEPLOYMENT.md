@@ -133,6 +133,20 @@ sha256sum /tmp/fame-asset dist/assets/<asset>
 
 - Caddyfile 해시(`d4038ddb3960a4a33342f1a52eb97ce481431000dce4644efd5cc72a90a496b4`)가 전후 동일하고 Caddy는 `active` 상태를 유지했다. 설정 변경·설치·재시작·reload는 수행하지 않았다.
 
+## 배포 완료 기록 (2027-01-02 · 3차)
+
+- 사용자 승인으로 대시보드 `내 실험체 폭` 요약 패널(`ExperimentPoolOverview`)과 숙련도 게이지 커밋 `8a77e47`을 `main`에 반영하고 원격 푸시했다. 로컬 Windows·Node `v26.15.1`·npm `11.21.3`에서 `npm run check`(포맷 → 61모듈 아키텍처 → 린트 → 타입 → 41파일 145테스트 → Vite 빌드) 전체가 통과했다.
+- 릴리스 ID: `20270102T021618Z-8a77e47`. 기존 문서 루트 `/home/ubuntu/from-iron-to-fame/dist`를 유지하고 백업(`/home/ubuntu/deployments/from-iron-to-fame/backups/20270102T021618Z-8a77e47/`)과 이전 해시 자산 보존 후 `renameat2(RENAME_EXCHANGE)` (`aarch64`)로 무중단 원자 교체했다. 롤백 경로는 같은 백업 아래 `previous-dist`다.
+- 공개 HTTPS (`https://fame.elcherlab.com/`) 응답 3개 파일의 SHA-256이 로컬 산출물과 모두 일치했다.
+
+| 산출물                      | SHA-256                                                            |
+| --------------------------- | ------------------------------------------------------------------ |
+| `index.html`                | `60bca5708f5bb671083d044feed1936f30039e9c4a06ec7409ce38a1511afa8b` |
+| `assets/index-CeSMiXQ_.css` | `4b49a467499853782c203fb9512e8582c91a8110b8ed99aab47111fdcc5ad81e` |
+| `assets/index-DvRtmuhz.js`  | `0ef7cd69180450b156f74b986c3aba9823b5214731a9993aad3e896d6af9f79a` |
+
+- Caddyfile 해시(`d4038ddb3960a4a33342f1a52eb97ce481431000dce4644efd5cc72a90a496b4`)가 전후 동일하고 Caddy는 `active` 상태를 유지했다. 설정 변경·설치·재시작·reload는 수행하지 않았다.
+
 ## 제안 심볼릭 링크 레이아웃 (미적용)
 
 ```text
