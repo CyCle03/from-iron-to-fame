@@ -83,7 +83,8 @@ flowchart TB
 - `src/application/careerAchievements.ts`: 상태 전후의 신규 대회·수상 기록을 결과→수상→이정표 순서로 정리한다. 연출 큐는 UI 세션에만 존재하고 기록 저장과 분리되어, 건너뛰기나 새로고침이 기록을 변경하지 않는다.
 - `src/engine/game.ts`: 커리어 상태와 원자적인 상태 전이를 제공한다.
 - `src/engine/career.ts`: 통산 집계·은퇴·명예의 전당 규칙을 담당한다.
-- `src/engine/careerRules.ts`: 대회·팀 진입 조건과 다음 목표를 계산하는 순수 정책이다.
+- `src/engine/careerRules.ts`: 대회·팀 진입 조건, 대회 무대 해금 상태(`competitionUnlockStatus`)와 다음 목표를 계산하는 순수 정책이다.
+- `src/engine/careerGuide.ts`: 역할군별 주요 능력치, 경기력 핵심/보조 능력치 안내, 역할군·배경 맞춤 추천 성장 중점(`recommendStartingFocus`)을 계산하는 순수 선택자다.
 - `src/engine/seasonProgress.ts`: 주차 진행, 시즌 전환과 RP 소프트 리셋을 담당한다.
 - `src/engine/competitionProgress.ts`: KeG·KEL 참가 결과와 인지도·대회 이력을 갱신한다.
 - `src/engine/mastersProgress.ts`: 48팀 필드 생성, 페이즈 CP, LCQ와 시즌 파이널 상태 전이를 담당한다.

@@ -9,6 +9,8 @@ import {
   canJoinAmateurTeam,
   canJoinKel,
   canPromoteTeamToKel,
+  competitionUnlockStatus,
+  hasUnlockedCompetitions,
   recentTopTierFinalPlace,
   seasonQualificationRp,
   nextCareerGoal,
@@ -114,6 +116,27 @@ describe('career rules', () => {
         career({ fame: 60, mastersPoints: 600, careerLeague: '마스터즈' }),
         KEL_SELECTION_LEGACY,
       ),
+    ).toBe(true);
+  });
+
+  it('locks competition stage until Mithril rank or fame threshold is reached', () => {
+    const rookie = career({ rp: 120, fame: 0, teamName: null, competitionHistory: [] });
+    expect(hasUnlockedCompetitions(rookie)).toBe(false);
+    expect(competitionUnlockStatus(rookie)).toMatchObject({
+      unlocked: false,
+      superMastersUnlocked: false,
+      remainingRp: 7480,
+      remainingFame: 5,
+    });
+    expect(nextCareerGoal(rookie)).toMatchObject({
+      title: '랭크 성장 · 대회 자격 도전',
+    });
+
+    expect(hasUnlockedCompetitions(career({ rp: 7600, fame: 0 }))).toBe(true);
+    expect(hasUnlockedCompetitions(career({ rp: 2000, fame: 5 }))).toBe(true);
+    expect(
+      competitionUnlockStatus(career({ rp: 8400, teamName: '테스트 팀', careerLeague: '마스터즈' }))
+        .superMastersUnlocked,
     ).toBe(true);
   });
 

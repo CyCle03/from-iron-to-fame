@@ -13,6 +13,13 @@ import {
   type StatKey,
 } from '../engine/game';
 import { STAT_LABELS } from '../constants/ui';
+import {
+  CORE_MATCH_STATS,
+  ROLE_STAT_PROFILES,
+  STAT_GUIDE,
+  SUPPORT_STATS,
+  recommendStartingFocus,
+} from '../engine/careerGuide';
 import { randomChoice } from '../engine/random';
 import { parseProfileJson } from '../adapters/careerStorage';
 import { playSound } from '../adapters/soundEngine';
@@ -22,16 +29,23 @@ import { RoleIcon, TierEmblem } from './GameBadges';
 type CreateCareerProps = { onCreate: (game: Game) => void; auth?: AuthControlsProps };
 
 export function CreateCareer({ onCreate, auth }: CreateCareerProps) {
+  const initialRecommendation = recommendStartingFocus('근거리 딜러', '일반 유저');
   const [step, setStep] = useState(0);
   const [name, setName] = useState('루미아 신인');
   const [rank, setRank] = useState<Rank>('아이언');
   const [background, setBackground] = useState<Background>('일반 유저');
   const [role, setRole] = useState<Role>('근거리 딜러');
   const [selectedExperiment, setSelectedExperiment] = useState('');
-  const [focusA, setFocusA] = useState<StatKey>('physical');
-  const [focusB, setFocusB] = useState<StatKey>('macro');
+  const [focusA, setFocusA] = useState<StatKey>(initialRecommendation.focus[0]);
+  const [focusB, setFocusB] = useState<StatKey>(initialRecommendation.focus[1]);
+  const [focusCustomized, setFocusCustomized] = useState(false);
   const [importError, setImportError] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+
+  const recommendation = recommendStartingFocus(role, background);
+  const isRecommendedFocus =
+    (focusA === recommendation.focus[0] && focusB === recommendation.focus[1]) ||
+    (focusA === recommendation.focus[1] && focusB === recommendation.focus[0]);
 
   const goToStep = (nextStep: number) => {
     playSound('click');
@@ -45,9 +59,47 @@ export function CreateCareer({ onCreate, auth }: CreateCareerProps) {
     }
   };
 
+  const chooseBackground = (nextBackground: Background) => {
+    setBackground(nextBackground);
+    if (!focusCustomized) {
+      const nextRec = recommendStartingFocus(role, nextBackground);
+      setFocusA(nextRec.focus[0]);
+      setFocusB(nextRec.focus[1]);
+    }
+  };
+
   const chooseRole = (nextRole: Role) => {
     setRole(nextRole);
     setSelectedExperiment('');
+    if (!focusCustomized) {
+      const nextRec = recommendStartingFocus(nextRole, background);
+      setFocusA(nextRec.focus[0]);
+      setFocusB(nextRec.focus[1]);
+    }
+  };
+
+  const handleFocusAChange = (nextA: StatKey) => {
+    setFocusCustomized(true);
+    setFocusA(nextA);
+    if (nextA === focusB) {
+      const fallback =
+        recommendation.focus.find((key) => key !== nextA) ??
+        (Object.keys(STAT_LABELS) as StatKey[]).find((key) => key !== nextA) ??
+        'macro';
+      setFocusB(fallback);
+    }
+  };
+
+  const handleFocusBChange = (nextB: StatKey) => {
+    setFocusCustomized(true);
+    setFocusB(nextB);
+  };
+
+  const applyRecommendedFocus = () => {
+    playSound('click');
+    setFocusA(recommendation.focus[0]);
+    setFocusB(recommendation.focus[1]);
+    setFocusCustomized(false);
   };
 
   const begin = () => {
@@ -60,7 +112,8 @@ export function CreateCareer({ onCreate, auth }: CreateCareerProps) {
     const randomBg = randomChoice(Object.keys(backgrounds) as Background[]);
     const randomRole = randomChoice(Object.keys(roleExperiments) as Role[]);
     const randomMain = randomChoice(roleExperiments[randomRole]);
-    onCreate(createGame('루미아 신인', '아이언', randomBg, randomRole, randomMain, ['physical', 'macro']));
+    const rec = recommendStartingFocus(randomRole, randomBg);
+    onCreate(createGame('루미아 신인', '아이언', randomBg, randomRole, randomMain, rec.focus));
   };
 
   const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -138,7 +191,7 @@ export function CreateCareer({ onCreate, auth }: CreateCareerProps) {
               <button
                 type="button"
                 onClick={() =>
-                  setBackground(
+                  chooseBackground(
                     randomChoice(Object.keys(backgrounds) as Background[], Math.random, background),
                   )
                 }
@@ -154,7 +207,7 @@ export function CreateCareer({ onCreate, auth }: CreateCareerProps) {
                     type="button"
                     key={key}
                     className={background === key ? 'selected' : ''}
-                    onClick={() => setBackground(key as Background)}
+                    onClick={() => chooseBackground(key as Background)}
                   >
                     <b>{key}</b>
                     <span className="buff-list">
@@ -220,6 +273,10 @@ export function CreateCareer({ onCreate, auth }: CreateCareerProps) {
                   <small>
                     {roleDescriptions[item as Role]} · {roleExperiments[item as Role].length}명
                   </small>
+                  <span className="role-key-stats">
+                    주요 능력치 ·{' '}
+                    {ROLE_STAT_PROFILES[item as Role].primary.map((stat) => STAT_LABELS[stat]).join(' · ')}
+                  </span>
                   <span className="role-roster">
                     {roleExperiments[item as Role].slice(0, 6).join(' · ')}
                     {roleExperiments[item as Role].length > 6 ? ' 외' : ''}
@@ -247,27 +304,101 @@ export function CreateCareer({ onCreate, auth }: CreateCareerProps) {
           <>
             <h2>성장 중점</h2>
             <p>시즌 시작 이벤트로 바뀔 수 있지만, 초기 성장 방향을 정합니다.</p>
+            <div className="focus-recommend-box" aria-live="polite">
+              <div className="focus-recommend-head">
+                <div>
+                  <strong>추천 성장 중점</strong>
+                  <small>
+                    {role} · {background} 기준
+                  </small>
+                </div>
+                <span className={`focus-recommend-status ${isRecommendedFocus ? 'is-applied' : ''}`}>
+                  {isRecommendedFocus ? '추천 자동 선택됨' : '직접 설정됨'}
+                </span>
+              </div>
+              <div className="focus-recommend-chips">
+                {recommendation.focus.map((statKey) => (
+                  <span key={statKey} className="focus-rec-chip">
+                    {STAT_LABELS[statKey]}
+                    {recommendation.weaknessStat === statKey ? ' · 약점 보완' : ' · 역할 핵심'}
+                  </span>
+                ))}
+              </div>
+              <p className="focus-recommend-reason">{recommendation.reason}</p>
+              {!isRecommendedFocus && (
+                <button type="button" className="focus-apply-btn" onClick={applyRecommendedFocus}>
+                  추천 조합 적용 ({STAT_LABELS[recommendation.focus[0]]} ·{' '}
+                  {STAT_LABELS[recommendation.focus[1]]})
+                </button>
+              )}
+            </div>
             <div className="focus-select">
               <label>
                 중점 1
-                <select value={focusA} onChange={(event) => setFocusA(event.target.value as StatKey)}>
+                <select
+                  value={focusA}
+                  onChange={(event) => handleFocusAChange(event.target.value as StatKey)}
+                >
                   {Object.entries(STAT_LABELS).map(([key, label]) => (
                     <option key={key} value={key}>
-                      {label}
+                      {recommendation.focus.includes(key as StatKey) ? `${label} (추천)` : label}
                     </option>
                   ))}
                 </select>
               </label>
               <label>
                 중점 2
-                <select value={focusB} onChange={(event) => setFocusB(event.target.value as StatKey)}>
+                <select
+                  value={focusB}
+                  onChange={(event) => handleFocusBChange(event.target.value as StatKey)}
+                >
                   {Object.entries(STAT_LABELS).map(([key, label]) => (
                     <option key={key} value={key} disabled={key === focusA}>
-                      {label}
+                      {recommendation.focus.includes(key as StatKey) ? `${label} (추천)` : label}
                     </option>
                   ))}
                 </select>
               </label>
+            </div>
+            <div className="stat-guide-panel">
+              <div className="stat-guide-group">
+                <b>경기력 핵심 능력치 (6종)</b>
+                <small>랭크와 공식 대회(마스터즈·KEL) 경기력에 직접 반영됩니다.</small>
+                <ul className="stat-guide-list">
+                  {CORE_MATCH_STATS.map((key) => {
+                    const isRolePrimary = recommendation.rolePrimary.includes(key);
+                    const isRec = recommendation.focus.includes(key);
+                    return (
+                      <li key={key} className={isRec ? 'is-recommended' : ''}>
+                        <span className="stat-guide-name">
+                          <strong>{STAT_LABELS[key]}</strong>
+                          {isRec && <em className="stat-tag stat-tag-rec">추천</em>}
+                          {!isRec && isRolePrimary && <em className="stat-tag stat-tag-role">역할 핵심</em>}
+                        </span>
+                        <span className="stat-guide-desc">{STAT_GUIDE[key].summary}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+              <div className="stat-guide-group">
+                <b>보조 능력치 (2종)</b>
+                <small>종합 OVR과 시즌 운영 안정성·메타 대응에 기여합니다.</small>
+                <ul className="stat-guide-list">
+                  {SUPPORT_STATS.map((key) => {
+                    const isRec = recommendation.focus.includes(key);
+                    return (
+                      <li key={key} className={isRec ? 'is-recommended' : ''}>
+                        <span className="stat-guide-name">
+                          <strong>{STAT_LABELS[key]}</strong>
+                          {isRec && <em className="stat-tag stat-tag-rec">추천</em>}
+                        </span>
+                        <span className="stat-guide-desc">{STAT_GUIDE[key].summary}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             </div>
             <div className="ovr-preview" aria-live="polite">
               <div className="ovr-badge">
@@ -296,6 +427,7 @@ export function CreateCareer({ onCreate, auth }: CreateCareerProps) {
               <span>주력 실험체 · {selectedExperiment || '역할군 내 무작위 배정'}</span>
               <span>
                 성장 중점 · {STAT_LABELS[focusA]} · {STAT_LABELS[focusB]}
+                {isRecommendedFocus ? ' (추천)' : ''}
               </span>
               <small>3인 스쿼드와 초기 팀원 조합은 커리어 시작 시 정해집니다.</small>
             </div>

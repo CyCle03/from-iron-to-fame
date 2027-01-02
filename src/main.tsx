@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { rankEntryFee, rankLabel, nextRankStep, type Action, seasonInfo, retireCareer } from './engine/game';
 import { rankFor } from './engine/rank';
-import { nextCareerGoal } from './engine/careerRules';
+import {
+  CAREER_REQUIREMENTS,
+  hasUnlockedCompetitions,
+  nextCareerGoal,
+  seasonQualificationRp,
+} from './engine/careerRules';
 import { collectActionNeeded, leagueBenchmarkStat, statGrade } from './engine/playerInsights';
 import { generateEsportsNews } from './engine/esportsNews';
 import { advanceCareerSeason, type SeasonAdvanceResult } from './application/advanceCareerSeason';
@@ -16,7 +21,7 @@ import { EquipmentShop, GameGuide } from './components/SecondaryViews';
 import { RankRecords } from './components/RankRecords';
 import { RankSnapshot } from './components/RankSnapshot';
 import { SeasonCenter } from './components/SeasonCenter';
-import { TournamentView } from './components/TournamentView';
+import { CompetitionLockedView, TournamentView } from './components/TournamentView';
 import { SeasonPlanner, SeasonReport } from './components/SeasonPlanner';
 import { SeasonRecapSummary } from './components/SeasonRecapSummary';
 import { SeasonTurningPoint } from './components/SeasonTurningPoint';
@@ -163,6 +168,7 @@ function App() {
   const currentRank = rankFor(game.rp);
   const rankAccent = getRankAsset(currentRank).accentColor;
   const nextGoal = nextCareerGoal(game);
+  const competitionsUnlocked = hasUnlockedCompetitions(game);
   const actionsNeeded = collectActionNeeded(game);
   const newsItems = generateEsportsNews(game);
   return (
@@ -253,7 +259,11 @@ function App() {
             </div>
             <div className="milestones">
               <span className="done">랭크 입문</span>
-              <span className={game.rp >= 1000 ? 'done' : ''}>최상위 랭커</span>
+              <span
+                className={seasonQualificationRp(game) >= CAREER_REQUIREMENTS.communityCupRp ? 'done' : ''}
+              >
+                최상위 랭커
+              </span>
               <span className={game.careerLeague === '마스터즈' || game.careerLeague === 'KEL' ? 'done' : ''}>
                 마스터즈
               </span>
@@ -378,12 +388,15 @@ function App() {
           </details>
         </>
       )}
-      {tab === '시즌·대회' && (
-        <>
-          <SeasonCenter game={game} />
-          <TournamentView game={game} result={result} onChange={applyGameChange} />
-        </>
-      )}
+      {tab === '시즌·대회' &&
+        (competitionsUnlocked ? (
+          <>
+            <SeasonCenter game={game} />
+            <TournamentView game={game} result={result} onChange={applyGameChange} />
+          </>
+        ) : (
+          <CompetitionLockedView game={game} onGoDashboard={() => setTab('대시보드')} />
+        ))}
       {tab === '팀·로스터' && (
         <>
           <TeamHub game={game} onChange={applyGameChange} />

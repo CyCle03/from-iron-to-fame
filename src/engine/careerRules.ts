@@ -67,6 +67,48 @@ export const canEnterCommunityCup = (game: Game) =>
           record.place === 1,
       )));
 
+export type CompetitionUnlockStatus = {
+  unlocked: boolean;
+  superMastersUnlocked: boolean;
+  qualificationRp: number;
+  targetRp: number;
+  remainingRp: number;
+  fame: number;
+  targetFame: number;
+  remainingFame: number;
+};
+
+/**
+ * 대회 도전 무대는 미스릴(7,600 RP) 달성 또는 인지도 5 이상(또는 이미 팀·대회 이력 보유) 시 열린다.
+ * 그 전까지는 랭크 성장과 능력치 육성에 집중하는 단계로 취급한다.
+ */
+export function competitionUnlockStatus(game: Game): CompetitionUnlockStatus {
+  const qualificationRp = seasonQualificationRp(game);
+  const targetRp = CAREER_REQUIREMENTS.communityCupRp;
+  const targetFame = CAREER_REQUIREMENTS.amateurTeamFame;
+  const fame = game.fame ?? 0;
+  const unlocked =
+    qualificationRp >= targetRp ||
+    fame >= targetFame ||
+    Boolean(game.teamName) ||
+    game.competitionHistory.length > 0;
+  const superMastersUnlocked =
+    Boolean(game.teamName) &&
+    (game.careerLeague === 'KEL' || qualificationRp >= CAREER_REQUIREMENTS.mastersRp);
+  return {
+    unlocked,
+    superMastersUnlocked,
+    qualificationRp,
+    targetRp,
+    remainingRp: Math.max(0, targetRp - qualificationRp),
+    fame,
+    targetFame,
+    remainingFame: Math.max(0, targetFame - fame),
+  };
+}
+
+export const hasUnlockedCompetitions = (game: Game) => competitionUnlockStatus(game).unlocked;
+
 export const canEnterMasters = (game: Game) =>
   game.careerLeague !== '솔로' &&
   game.careerLeague !== 'KEL' &&
@@ -161,6 +203,18 @@ const toProgress = (label: string, current: number, target: number, unit = ''): 
 
 export function nextCareerGoal(game: Game): CareerGoal {
   const qualificationRp = seasonQualificationRp(game);
+  if (!hasUnlockedCompetitions(game)) {
+    const rp = Math.max(0, CAREER_REQUIREMENTS.communityCupRp - qualificationRp);
+    const fame = Math.max(0, CAREER_REQUIREMENTS.amateurTeamFame - game.fame);
+    return {
+      title: '랭크 성장 · 대회 자격 도전',
+      detail: `미스릴까지 ${rp} RP (또는 인지도 ${fame} 달성 시 대회 무대 해금)`,
+      progress: [
+        toProgress('현재 랭크 기준 RP', qualificationRp, CAREER_REQUIREMENTS.communityCupRp, ' RP'),
+        toProgress('인지도', game.fame, CAREER_REQUIREMENTS.amateurTeamFame),
+      ],
+    };
+  }
   if (!game.teamName) {
     const rp = Math.max(0, CAREER_REQUIREMENTS.teamFormationRp - qualificationRp);
     const fame = Math.max(0, CAREER_REQUIREMENTS.amateurTeamFame - game.fame);

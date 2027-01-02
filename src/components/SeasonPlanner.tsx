@@ -1,4 +1,5 @@
 import { seasonInfo, rankLabel, type Action, type Game } from '../engine/game';
+import { hasUnlockedCompetitions } from '../engine/careerRules';
 import { SEASON_ACTIONS } from '../constants/ui';
 
 type SeasonPlannerProps = {
@@ -12,12 +13,14 @@ type SeasonPlannerProps = {
 
 export function SeasonPlanner({ game, step, selected, onStepChange, onSelect, onRun }: SeasonPlannerProps) {
   const isFirstSeason = !game.lastSeasonSummary;
+  const competitionsUnlocked = hasUnlockedCompetitions(game);
   const plan = SEASON_ACTIONS.find((option) => option.id === selected) ?? SEASON_ACTIONS[0];
-  const officialSchedule =
-    game.careerLeague === 'KEL'
+  const officialSchedule = !competitionsUnlocked
+    ? '미스릴(7,600 RP) 달성 후 개방'
+    : game.careerLeague === 'KEL'
       ? 'KEL 7개 일정 자동 진행'
       : game.careerLeague === '솔로'
-        ? '공식 팀 대회 없음'
+        ? '자격 충족 시 KeG 자동 참가'
         : '마스터즈 최대 5개 일정 자동 진행';
 
   return (
@@ -60,7 +63,11 @@ export function SeasonPlanner({ game, step, selected, onStepChange, onSelect, on
       {step >= 1 && (
         <>
           <h2 id="season-plan-title">운영 방향 선택</h2>
-          <p>한 가지를 고르면 12주 랭크·훈련·회복과 공식 일정이 자동 배분됩니다.</p>
+          <p>
+            {competitionsUnlocked
+              ? '한 가지를 고르면 12주 랭크·훈련·회복과 공식 일정이 자동 배분됩니다.'
+              : '한 가지를 고르면 12주 랭크·훈련·회복 일정이 자동 배분됩니다. 미스릴 달성 전에는 랭크 성장에 집중합니다.'}
+          </p>
           <div className="plan-actions">
             {SEASON_ACTIONS.map((option) => (
               <button

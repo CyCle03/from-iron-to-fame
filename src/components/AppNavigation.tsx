@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { Game } from '../engine/game';
+import { hasUnlockedCompetitions } from '../engine/careerRules';
 import { NAVIGATION_TABS, type AppView, type NavigationTab } from '../constants/ui';
 import {
   getSoundVolume,
@@ -44,6 +45,7 @@ export function AppNavigation({
   const [volume, setVolume] = useState(() => Math.round(getSoundVolume() * 100));
   const [showLog, setShowLog] = useState(false);
   const { history, clearHistory } = useToast();
+  const competitionsUnlocked = hasUnlockedCompetitions(game);
 
   const closeMenu = () => {
     if (menuRef.current) menuRef.current.open = false;
@@ -64,18 +66,25 @@ export function AppNavigation({
   return (
     <nav className="app-navigation" aria-label="주요 메뉴">
       <div className="navigation-tabs">
-        {NAVIGATION_TABS.map((tab, index) => (
-          <button
-            key={tab}
-            aria-current={activeTab === tab ? 'page' : undefined}
-            className={activeTab === tab ? 'active' : ''}
-            title={`${tab} (단축키 ${index + 1})`}
-            onClick={() => navigate(tab)}
-          >
-            <span>{labels[tab]}</span>
-            <small>{tab}</small>
-          </button>
-        ))}
+        {NAVIGATION_TABS.map((tab, index) => {
+          const isLockedCompetition = tab === '시즌·대회' && !competitionsUnlocked;
+          return (
+            <button
+              key={tab}
+              aria-current={activeTab === tab ? 'page' : undefined}
+              className={activeTab === tab ? 'active' : ''}
+              title={
+                isLockedCompetition
+                  ? `${tab} (미스릴 또는 인지도 5 달성 시 해금 · 단축키 ${index + 1})`
+                  : `${tab} (단축키 ${index + 1})`
+              }
+              onClick={() => navigate(tab)}
+            >
+              <span>{isLockedCompetition ? `${labels[tab]} 🔒` : labels[tab]}</span>
+              <small>{isLockedCompetition ? `${tab} · 잠금` : tab}</small>
+            </button>
+          );
+        })}
       </div>
       <details ref={menuRef} className="save-menu">
         <summary>더보기{history.length > 0 ? ` (${history.length})` : ''}</summary>

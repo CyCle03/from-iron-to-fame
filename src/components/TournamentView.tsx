@@ -4,6 +4,7 @@ import {
   canJoinAmateurTeam,
   canJoinKel,
   canPromoteTeamToKel,
+  competitionUnlockStatus,
   seasonQualificationRp,
   kelSelectionRequirementLabel,
   kelTeamPromotionRequirementLabel,
@@ -21,6 +22,76 @@ import { buildTournamentHighlights } from '../engine/tournamentHighlights';
 import { playSound } from '../adapters/soundEngine';
 import { RoleIcon } from './GameBadges';
 
+type CompetitionLockedViewProps = {
+  game: Game;
+  onGoDashboard: () => void;
+};
+
+export function CompetitionLockedView({ game, onGoDashboard }: CompetitionLockedViewProps) {
+  const status = competitionUnlockStatus(game);
+  const rpPercent = Math.min(100, Math.round((status.qualificationRp / status.targetRp) * 100));
+  const famePercent = Math.min(100, Math.round((status.fame / status.targetFame) * 100));
+
+  return (
+    <section className="competition-locked panel" aria-labelledby="competition-locked-title">
+      <p className="eyebrow">RANK GROWTH PHASE · 대회 도전 잠금</p>
+      <h2 id="competition-locked-title">아직 랭크 육성 단계입니다</h2>
+      <p>
+        처음부터 공식 대회에 참가할 수 없습니다. 랭크를 <strong>미스릴(7,600 RP) 이상</strong>으로
+        끌어올리거나 <strong>인지도(명성) {status.targetFame} 이상</strong>을 달성하면 대회와 팀 도전 무대가
+        열립니다.
+      </p>
+      <div className="goal-progress-list">
+        <div className="goal-progress-item">
+          <span>
+            <small>랭크 자격 (미스릴 달성)</small>
+            <b>
+              {status.qualificationRp.toLocaleString()} / {status.targetRp.toLocaleString()} RP
+            </b>
+          </span>
+          <i role="progressbar" aria-valuenow={rpPercent} aria-valuemin={0} aria-valuemax={100}>
+            <i style={{ width: `${rpPercent}%` }} />
+          </i>
+        </div>
+        <div className="goal-progress-item">
+          <span>
+            <small>명성 자격 (인지도)</small>
+            <b>
+              {status.fame} / {status.targetFame}
+            </b>
+          </span>
+          <i role="progressbar" aria-valuenow={famePercent} aria-valuemin={0} aria-valuemax={100}>
+            <i style={{ width: `${famePercent}%` }} />
+          </i>
+        </div>
+      </div>
+      <ol className="competition-roadmap">
+        <li>
+          <strong>1단계 · 전국 아마추어 대회 (KeG)</strong>
+          <small>미스릴(7,600 RP) 이상 달성 시 시즌 진행과 함께 자동 참가</small>
+        </li>
+        <li>
+          <strong>2단계 · 아마추어 팀 결성</strong>
+          <small>미스릴(7,600 RP) 이상 · 인지도 5 이상 달성 시 팀 합류 및 스카우트 개방</small>
+        </li>
+        <li>
+          <strong>3단계 · 마스터즈 · 슈퍼 마스터즈</strong>
+          <small>데미갓(8,400 RP) 이상 · 인지도 15 이상 · 팀 소속 시 공식 서킷 도전</small>
+        </li>
+        <li>
+          <strong>4단계 · KEL 프로 리그</strong>
+          <small>마스터즈 서킷 포인트·최근 시즌 결승 TOP3·인지도 달성 시 프로 합류</small>
+        </li>
+      </ol>
+      <div className="wizard-actions">
+        <button type="button" className="primary" onClick={onGoDashboard}>
+          대시보드에서 랭크 시즌 진행하기
+        </button>
+      </div>
+    </section>
+  );
+}
+
 type TournamentViewProps = {
   game: Game;
   result: TournamentResult | null;
@@ -32,6 +103,7 @@ export function TournamentView({ game, result, onChange }: TournamentViewProps) 
   const [selectedRound, setSelectedRound] = useState<number | null>(null);
   const [isReplaying, setIsReplaying] = useState(false);
   const qualificationRp = seasonQualificationRp(game);
+  const unlock = competitionUnlockStatus(game);
   const superMasters = currentSuperMastersSeason(game);
   const dailyRoster = buildDailyRoster(game);
   const activeResult = superResult ?? result;
@@ -145,40 +217,51 @@ export function TournamentView({ game, result, onChange }: TournamentViewProps) 
         </button>
       </div>
       <h2>슈퍼 마스터즈 (2026 통합 최강전)</h2>
-      <div className="career-progress">
-        <b>
-          Phase {superMasters.phase}/2 · {superMasters.points} CP
-        </b>
-        <span>
-          {game.careerLeague === 'KEL' ? 'KEL 서바이벌 직행 시드' : '온라인 예선 출발'} ·{' '}
-          {superMasters.stageReached ? `최근 단계 ${superMasters.stageReached}` : '미참가'}
-        </span>
-        <small>데일리 4인 로스터: {dailyRoster.join(' · ')}</small>
-      </div>
-      <div className="tournament-buttons">
-        <button
-          disabled={!canEnterSuperMastersPhase(game)}
-          onClick={() => {
-            const step = playSuperMastersPhase(game);
-            if (step.tournamentResult) setSuperResult(step.tournamentResult);
-            onChange(step.game);
-          }}
-        >
-          <b>슈퍼 마스터즈 페이즈 진행</b>
-          <small>KEL·마스터즈 통합 · 위너스/리더스 밴</small>
-        </button>
-        <button
-          disabled={!canFinishSuperMasters(game)}
-          onClick={() => {
-            const step = finishSuperMasters(game);
-            if (step.tournamentResult) setSuperResult(step.tournamentResult);
-            onChange(step.game);
-          }}
-        >
-          <b>슈퍼 마스터즈 파이널 결선</b>
-          <small>16팀 체크포인트 파이널 (2페이즈 완료 후)</small>
-        </button>
-      </div>
+      {unlock.superMastersUnlocked ? (
+        <>
+          <div className="career-progress">
+            <b>
+              Phase {superMasters.phase}/2 · {superMasters.points} CP
+            </b>
+            <span>
+              {game.careerLeague === 'KEL' ? 'KEL 서바이벌 직행 시드' : '온라인 예선 출발'} ·{' '}
+              {superMasters.stageReached ? `최근 단계 ${superMasters.stageReached}` : '미참가'}
+            </span>
+            <small>데일리 4인 로스터: {dailyRoster.join(' · ')}</small>
+          </div>
+          <div className="tournament-buttons">
+            <button
+              disabled={!canEnterSuperMastersPhase(game)}
+              onClick={() => {
+                const step = playSuperMastersPhase(game);
+                if (step.tournamentResult) setSuperResult(step.tournamentResult);
+                onChange(step.game);
+              }}
+            >
+              <b>슈퍼 마스터즈 페이즈 진행</b>
+              <small>KEL·마스터즈 통합 · 위너스/리더스 밴</small>
+            </button>
+            <button
+              disabled={!canFinishSuperMasters(game)}
+              onClick={() => {
+                const step = finishSuperMasters(game);
+                if (step.tournamentResult) setSuperResult(step.tournamentResult);
+                onChange(step.game);
+              }}
+            >
+              <b>슈퍼 마스터즈 파이널 결선</b>
+              <small>16팀 체크포인트 파이널 (2페이즈 완료 후)</small>
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className="career-progress">
+          <b>데미갓(8,400 RP) 이상 · 소속 팀 달성 시 해금</b>
+          <small>
+            마스터즈 진출 자격을 갖추거나 KEL에 합류하면 슈퍼 마스터즈 2026 통합 최강전에 도전할 수 있습니다.
+          </small>
+        </div>
+      )}
       <h2>자동 참가 결과</h2>
       <p>자격을 충족한 대회는 시즌 진행과 함께 자동 처리됩니다. 아래에는 최근 결과만 표시합니다.</p>
       <div className="competition-results">
