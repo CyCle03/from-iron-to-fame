@@ -343,7 +343,7 @@ function App() {
               ))}
             </div>
           </section>
-          <SquadSynergyHud game={game} />
+          <SquadSynergyHud game={game} onGoTeam={() => navigateToSection('팀·로스터')} />
           <RankSnapshot matches={game.matches} title="최근 20경기" compact />
           <details
             className="panel dashboard-details"

@@ -85,6 +85,7 @@ flowchart TB
 - `src/engine/career.ts`: 통산 집계·은퇴·명예의 전당 규칙을 담당한다.
 - `src/engine/careerRules.ts`: 대회·팀 진입 조건, 대회 무대 해금 상태(`competitionUnlockStatus`)와 다음 목표를 계산하는 순수 정책이다.
 - `src/engine/careerGuide.ts`: 역할군별 주요 능력치, 경기력 핵심/보조 능력치 안내, 역할군·배경 맞춤 추천 성장 중점(`recommendStartingFocus`)을 계산하는 순수 선택자다.
+- `src/engine/teamRecruitment.ts`: 능력치·명성·랭크·랜덤 요소 기반 팀 후보 생성(`generateTeamCandidates`)과 확률 기반 트라이아웃 지원(`tryJoinTeamCandidate`)을 처리하는 순수 도메인 모듈이다.
 - `src/engine/seasonProgress.ts`: 주차 진행, 시즌 전환과 RP 소프트 리셋을 담당한다.
 - `src/engine/competitionProgress.ts`: KeG·KEL 참가 결과와 인지도·대회 이력을 갱신한다.
 - `src/engine/mastersProgress.ts`: 48팀 필드 생성, 페이즈 CP, LCQ와 시즌 파이널 상태 전이를 담당한다.

@@ -429,7 +429,9 @@ export function CreateCareer({ onCreate, auth }: CreateCareerProps) {
                 성장 중점 · {STAT_LABELS[focusA]} · {STAT_LABELS[focusB]}
                 {isRecommendedFocus ? ' (추천)' : ''}
               </span>
-              <small>3인 스쿼드와 초기 팀원 조합은 커리어 시작 시 정해집니다.</small>
+              <small>
+                솔로 랭크로 시작하며, 대회 해금 후 트라이아웃으로 팀을 구하면 3인 스쿼드가 열립니다.
+              </small>
             </div>
             <div className="ovr-preview" aria-live="polite">
               <div className="ovr-badge">

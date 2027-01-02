@@ -175,33 +175,42 @@ export function TournamentView({ game, result, onChange }: TournamentViewProps) 
         </span>
         <small>미스릴 전국대회 → 팀 결성 → 데미갓 마스터즈 → KEL</small>
       </div>
-      <div className="roster-card">
-        <b>{game.teamName ?? '팀 미정'}</b>
-        <div className="member-grid">
-          <span>
-            <b className="inline-role-label">
-              <RoleIcon role={game.role} size={15} /> {game.name}
-            </b>
-            <small>
-              {game.main} · {game.role} · 주전
-            </small>
-          </span>
-          {game.teamMembers.map((member, index) => (
-            <span key={`${member.experiment}-${index}`}>
+      {game.teamName ? (
+        <div className="roster-card">
+          <b>{game.teamName}</b>
+          <div className="member-grid">
+            <span>
               <b className="inline-role-label">
-                <RoleIcon role={member.role} size={15} /> {member.nickname}
+                <RoleIcon role={game.role} size={15} /> {game.name}
               </b>
               <small>
-                {member.experiment} · {member.role} · 실력 {member.skill} · 폼 {member.form}
-                {member.starter ? ' · 주전' : ' · 후보'}
+                {game.main} · {game.role} · 주전
               </small>
             </span>
-          ))}
+            {game.teamMembers.map((member, index) => (
+              <span key={`${member.experiment}-${index}`}>
+                <b className="inline-role-label">
+                  <RoleIcon role={member.role} size={15} /> {member.nickname}
+                </b>
+                <small>
+                  {member.experiment} · {member.role} · 실력 {member.skill} · 폼 {member.form}
+                  {member.starter ? ' · 주전' : ' · 후보'}
+                </small>
+              </span>
+            ))}
+          </div>
+          <small>
+            {game.careerLeague === 'KEL' ? 'KEL 4인 로스터' : '현재 3인 스쿼드'} · 우승 {game.trophies}회
+          </small>
         </div>
-        <small>
-          {game.careerLeague === 'KEL' ? 'KEL 4인 로스터' : '현재 3인 스쿼드'} · 우승 {game.trophies}회
-        </small>
-      </div>
+      ) : (
+        <div className="roster-card">
+          <b>소속 팀 없음</b>
+          <small>
+            팀·로스터 탭에서 능력치·명성 기반 트라이아웃으로 팀을 구하면 3인 스쿼드와 팀 대회가 열립니다.
+          </small>
+        </div>
+      )}
       <div className="tournament-buttons">
         <button disabled={!canJoinAmateurTeam(game)} onClick={() => onChange(joinAmateurTeam(game))}>
           <b>아마추어 팀 합류</b>
