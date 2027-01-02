@@ -102,6 +102,22 @@ sha256sum /tmp/fame-asset dist/assets/<asset>
 - Caddyfile 해시(`01d24572ccde6f1d208be9d99134f5204b9c96e52b5b705a80915c2e0bf58371`)가 전후 동일하고 Caddy는 `active` 상태를 유지했다. 설정 변경·설치·재시작·reload는 수행하지 않았다.
 - 운영 Ego Browser(`https://fame.elcherlab.com/`, `1440×900`) 스모크에서 티어 엠블럼(1), 루미아 e스포츠 속보(2), 16종 커리어 업적 진열장(16) 렌더링을 확인한 뒤 테스트로 생성한 합성 저장만 정리했다.
 
+## 배포 완료 기록 (2027-01-02)
+
+- 사용자 승인으로 기능·테스트 환경 커밋 `4022408`을 `main`에 반영하고 원격 푸시했다. 로컬 Windows·Node `v26.15.1`·npm `11.21.3`에서 `vitest.config.ts`(Node 25+ `--no-experimental-webstorage` 호환)와 `.nvmrc`(`22`) 적용 후 `npm run check`(포맷 → 59모듈 아키텍처 → 린트 → 타입 → 38파일 139테스트 → Vite 빌드) 전체가 통과했다.
+- 로컬 Vite preview(`1280×800`, `390×844`) 브라우저 스모크에서 역할군·배경 맞춤 추천 능력치 자동 선택, 경기력 핵심 6종/보조 2종 안내, 미스릴/인지도 달성 전 `시즌·대회` 잠금 화면과 4단계 로드맵, 콘솔 오류 0건·가로 넘침 없음을 확인했다.
+- 릴리스 ID: `20270102T020100Z-4022408`. 기존 문서 루트 `/home/ubuntu/from-iron-to-fame/dist`를 유지하고 백업(`/home/ubuntu/deployments/from-iron-to-fame/backups/20270102T020100Z-4022408/`)과 이전 해시 자산 보존 후 `renameat2(RENAME_EXCHANGE)` (`aarch64`)로 무중단 원자 교체했다. 롤백 경로는 같은 백업 아래 `previous-dist`다.
+- 공개 HTTPS (`https://fame.elcherlab.com/`) 응답 3개 파일의 SHA-256이 로컬 산출물과 모두 일치했다.
+
+| 산출물                      | SHA-256                                                            |
+| --------------------------- | ------------------------------------------------------------------ |
+| `index.html`                | `4a02ab1f8c6f113014cd4ba42b2c5ae90ff234ff3b5fdf8b94477d0cf8a1ad0d` |
+| `assets/index-QqoUwhUR.css` | `85ec61cfcfbb8daa7ccd92343e3c04540ab303ed33e8a4ec3cf35bf577f895ba` |
+| `assets/index-CVgA4eIj.js`  | `43f7e7ba4bbf87ff525880e9b43976d769e127f060dde527546b528342310a7f` |
+
+- Caddyfile 해시(`d4038ddb3960a4a33342f1a52eb97ce481431000dce4644efd5cc72a90a496b4`)가 전후 동일하고 Caddy는 `active` 상태를 유지했다. 설정 변경·설치·재시작·reload는 수행하지 않았다.
+- 운영 브라우저(`https://fame.elcherlab.com/`) 비파괴 스모크에서 HTTP 200, 콘솔 오류 0건, 6개 역할군 카드의 `주요 능력치` 표기와 3단계 `추천 성장 중점`·`경기력 핵심 능력치 (6종)`·`보조 능력치 (2종)` 렌더링을 확인했다.
+
 ## 제안 심볼릭 링크 레이아웃 (미적용)
 
 ```text
