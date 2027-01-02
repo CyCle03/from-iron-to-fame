@@ -118,6 +118,21 @@ sha256sum /tmp/fame-asset dist/assets/<asset>
 - Caddyfile 해시(`d4038ddb3960a4a33342f1a52eb97ce481431000dce4644efd5cc72a90a496b4`)가 전후 동일하고 Caddy는 `active` 상태를 유지했다. 설정 변경·설치·재시작·reload는 수행하지 않았다.
 - 운영 브라우저(`https://fame.elcherlab.com/`) 비파괴 스모크에서 HTTP 200, 콘솔 오류 0건, 6개 역할군 카드의 `주요 능력치` 표기와 3단계 `추천 성장 중점`·`경기력 핵심 능력치 (6종)`·`보조 능력치 (2종)` 렌더링을 확인했다.
 
+## 배포 완료 기록 (2027-01-02 · 2차)
+
+- 사용자 승인으로 솔로 스쿼드 HUD 숨김·능력치/명성/랜덤 기반 트라이아웃 커밋 `86d12dd`를 `main`에 반영하고 원격 푸시했다. 로컬 Windows·Node `v26.15.1`·npm `11.21.3`에서 `npm run check`(포맷 → 60모듈 아키텍처 → 린트 → 타입 → 40파일 144테스트 → Vite 빌드) 전체가 통과했다.
+- 로컬 Vite preview(`1280×800`, `390×844`) 브라우저 스모크에서 아이언 솔로 HUD 숨김·팀 구하기 잠금, 미스릴 트라이아웃 3개 후보 지원→합격→대시보드 3인 스쿼드 HUD 개방, 콘솔 오류 0건을 확인했다.
+- 릴리스 ID: `20270102T020946Z-86d12dd`. 기존 문서 루트 `/home/ubuntu/from-iron-to-fame/dist`를 유지하고 백업(`/home/ubuntu/deployments/from-iron-to-fame/backups/20270102T020946Z-86d12dd/`)과 이전 해시 자산 보존 후 `renameat2(RENAME_EXCHANGE)` (`aarch64`)로 무중단 원자 교체했다. 롤백 경로는 같은 백업 아래 `previous-dist`다.
+- 공개 HTTPS (`https://fame.elcherlab.com/`) 응답 3개 파일의 SHA-256이 로컬 산출물과 모두 일치했다.
+
+| 산출물                      | SHA-256                                                            |
+| --------------------------- | ------------------------------------------------------------------ |
+| `index.html`                | `d7cc854f058a9e366dd225e17b9e3e2864854176aec99210a1ca84d632cfb704` |
+| `assets/index-awlZO47W.css` | `c34dc704b1cc80f85cb0a3cd42e930a77f0f6dcef290a416707424c8f046ca19` |
+| `assets/index-VYtMvHUZ.js`  | `bb28739e4f400bf64843a4ef3591e7b08c3cdc4feef7426e440dfaa980ba95d2` |
+
+- Caddyfile 해시(`d4038ddb3960a4a33342f1a52eb97ce481431000dce4644efd5cc72a90a496b4`)가 전후 동일하고 Caddy는 `active` 상태를 유지했다. 설정 변경·설치·재시작·reload는 수행하지 않았다.
+
 ## 제안 심볼릭 링크 레이아웃 (미적용)
 
 ```text
