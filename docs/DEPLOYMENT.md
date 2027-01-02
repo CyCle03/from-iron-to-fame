@@ -147,6 +147,20 @@ sha256sum /tmp/fame-asset dist/assets/<asset>
 
 - Caddyfile 해시(`d4038ddb3960a4a33342f1a52eb97ce481431000dce4644efd5cc72a90a496b4`)가 전후 동일하고 Caddy는 `active` 상태를 유지했다. 설정 변경·설치·재시작·reload는 수행하지 않았다.
 
+## 배포 완료 기록 (2027-01-02 · 4차)
+
+- 사용자 승인으로 전환 애니메이션·4종 배경 테마(`themeStorage`/`ThemeSwitcher`)·피드백 모달(`FeedbackModal`) 커밋 `2518dad`를 `main`에 반영하고 원격 푸시했다. 로컬 Windows·Node `v26.15.1`·npm `11.21.3`에서 `npm run check`(포맷 → 65모듈 아키텍처 → 린트 → 타입 → 43파일 149테스트 → Vite 빌드) 전체가 통과했고, `ego-browser`(ego lite) 로컬 검증에서 4종 테마 전환·저장, 피드백 모달, 시즌 진행 오버레이 후 결산 모달 도달, 가로 넘침 없음을 확인했다.
+- 릴리스 ID: `20270102T022921Z-2518dad`. 기존 문서 루트 `/home/ubuntu/from-iron-to-fame/dist`를 유지하고 백업(`/home/ubuntu/deployments/from-iron-to-fame/backups/20270102T022921Z-2518dad/`)과 이전 해시 자산 보존 후 `renameat2(RENAME_EXCHANGE)` (`aarch64`)로 무중단 원자 교체했다. 롤백 경로는 같은 백업 아래 `previous-dist`다.
+- 공개 HTTPS (`https://fame.elcherlab.com/`) 응답 3개 파일의 SHA-256이 로컬 산출물과 모두 일치했다.
+
+| 산출물                      | SHA-256                                                            |
+| --------------------------- | ------------------------------------------------------------------ |
+| `index.html`                | `1d74e152e6c980cd6c12b1c21f4d69d0f30ebccb5d8574f814bbed0f940a4763` |
+| `assets/index-C-saT_aS.css` | `c5cf67a07cf2ee3e670f490caadee1392ffd6770d554fe7ce5a45ba8dd5080e6` |
+| `assets/index-D1ebb_3f.js`  | `e0cee639557628f904681f23348be55ec9652e094e2b4361da9041d69b5d4533` |
+
+- Caddyfile 해시(`d4038ddb3960a4a33342f1a52eb97ce481431000dce4644efd5cc72a90a496b4`)가 전후 동일하고 Caddy는 `active` 상태를 유지했다. 설정 변경·설치·재시작·reload는 수행하지 않았다.
+
 ## 제안 심볼릭 링크 레이아웃 (미적용)
 
 ```text
